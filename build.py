@@ -70,6 +70,7 @@ if MOCK:
 	word.alpha_composite(z, (548 - z.width // 2, 215 - z.height))
 	word.crop(word.getbbox()).save(o("img", "mock-logo.png"))
 open(o(".nojekyll"), "w").close()
+open(o("CNAME"), "w", newline="\n").write("hoshibit.com\n") # GitHub Pages: the site's own domain
 # --- the logo, picked by the owner 2026-12-30: "E11" = two rows, blue and pink, and a thin golden star with loose bits round it
 STAR = ["....#....", ".c..#..p.", "....#....", "...###...", "####W####", "...###...", "....#....", ".p..#..c.", "....#...."]
 INK = {"#": "#ffd84a", "W": "#ffffff", "p": "#ff6096", "c": "#5ad2ff"}
