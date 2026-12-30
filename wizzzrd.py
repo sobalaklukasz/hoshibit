@@ -1,25 +1,75 @@
 """WIZZZRD on the site: its card, its page and its privacy policy. The pictures are in wizzzrd/. Used by build.py."""
-import os
+import os, shutil
 from PIL import Image
 
 MAIL = "contact@hoshibit.com"
-SHOTS = ("gwiazdy", "kosci", "cmentarz", "magowie")
+SHOTS = ("1", "2", "3", "4", "5", "6") # wizzzrd/shots/<language>_<number>.webp, 1080 x 1920: finished store pictures (the owner: raw screenshots look terrible)
 T = {
 "pl": dict(page="wizzzrd-pl.html", pageo="wizzzrd.html?en", priv="wizzzrd-privacy-pl.html", privo="wizzzrd-privacy.html?en",
 	tag="Magia, kości i szop", desc="WIZZZRD: rzucasz kośćmi, układasz czary i sprawdzasz je w walce. 14 zmęczonych magów, 10 żywiołów i szop.", h="Rzuć kośćmi i ułóż własne czary",
 	p=("Każda kość to żywioł. Wkładasz go do różdżki, łączysz z innymi i sprawdzasz w walce, co wyszło. Ogień z wodą też da się połączyć.",
 		"Potem wchodzisz na arenę. Mag czaruje sam, a ty prowadzisz go tak, żeby nikt go nie dotknął.",
 		"W Przygodzie przechodzisz pięć krain. W Egzaminie kości losują krainę, potwory i bossa, więc każdy jest inny. Można go zdawać we dwóch."),
-	alt=("Światło uderza w potwory między trzema gwiazdami", "Dwie rzucone kości z żywiołami na stole", "Mag i potwory na starym cmentarzu", "Wybór jednego z czternastu magów"),
-	mages="14 magów, żaden się nie wyspał", keyalt="Zmęczony mag, żabi król, brodaty czarodziej, lis i szop grają przy stole w kości"),
+	alt=("",) * 6,
+	mages="14 magów, żaden się nie wyspał", mon="Potwory z Mrocznego lasu", tap="Stuknij potwora, a pęknie", demo="Zagraj w demo", full="Cała gra wkrótce", prev="Poprzedni", next="Następny", keyalt="Zmęczony mag, żabi król, brodaty czarodziej, lis i szop grają przy stole w kości"),
 "en": dict(page="wizzzrd.html", pageo="wizzzrd-pl.html", priv="wizzzrd-privacy.html", privo="wizzzrd-privacy-pl.html",
 	tag="Magic, dice and a raccoon", desc="WIZZZRD: roll dice, build your own spells and try them in a fight. 14 tired mages, 10 elements and a raccoon.", h="Roll the dice, build your own spells",
 	p=("Every die is an element. Put it in a wand, mix it with others and see in a fight what you have made. Even fire and water mix.",
 		"Then you enter the arena. The mage casts on his own, and you lead him so that nobody touches him.",
 		"The Adventure takes you through five lands. In the Exam the dice pick the land, the monsters and the boss, so each one is different. Two can take it together."),
-	alt=("Light strikes monsters between three stars", "Two rolled dice with elements on the table", "The mage and monsters in an old cemetery", "Picking one of the fourteen mages"),
-	mages="14 mages, not one of them slept well", keyalt="A tired mage, a frog king, a bearded wizard, a fox and a raccoon play dice at a table"),
+	alt=("",) * 6,
+	mages="14 mages, not one of them slept well", mon="Monsters of the Dark Forest", tap="Tap a monster to crack it", demo="Play the demo", full="Full game coming soon", prev="Previous", next="Next", keyalt="A tired mage, a frog king, a bearded wizard, a fox and a raccoon play dice at a table"),
 }
+# (picture, name, good side, bad side): the game's own words
+MAGES = {
+"pl": (
+	("kichot", "Kichot", "", "Żadnych sztuczek"),
+	("drzemislawa", "Drzemisława", "Gdy stoi, czary biją 2 razy mocniej", "Gdy idzie, nie czaruje"),
+	("blefomir", "Blefomir", "2 przerzuty więcej przy stole", "U kupców płaci 2 razy więcej"),
+	("mogilka", "Mogiłka", "Śmierć bije o 40% mocniej, a co 6. zabity wróg leczy", "Każdy cios boli 2 razy mocniej, a stół nie leczy"),
+	("pechoslaw", "Pechosław", "Każde stracone życie to czary +25%", "Ma tylko 4 życia"),
+	("zmarzlina", "Zmarzlina", "Wrogowie blisko niej zwalniają", "Czaruje o 25% wolniej"),
+	("glazimir", "Głazimir", "Ma 9 żyć", "Chodzi o 30% wolniej"),
+	("lunetta", "Lunetta", "Zasięg czarów +35%", "Z bliska bije 3 razy słabiej"),
+	("bulgot", "Bulgot", "W każdej walce jedna różdżka dostaje losowe combo", "Pozostałe różdżki biją 2 razy słabiej"),
+	("dukata", "Dukata", "Zbiera o połowę więcej monet", "Ma 4 życia, a każdy cios zabiera jej 5 monet"),
+	("zaroslaw", "Żarosław", "Każdy atak główną różdżką: czary +5%, do +75%", "Bez ataku broda siwieje: -5% co 3 sekundy"),
+	("sztormir", "Sztormir", "Rosną mu rude włosy, a potem zeskakują i biją wrogów", "Po ciosie włosy wypadają. Nie nosi kapeluszy"),
+	("neonidas", "Neonidas", "Co 12 sekund włącza disco: wrogowie tańczą i nie atakują", "On też tańczy i wtedy nie czaruje"),
+	("rabislaw", "Rąbisław", "Co dziesiąty czar przewraca drzewo na wrogów", "Drzewo może przygnieść i jego"),
+),
+"en": (
+	("kichot", "Kichot", "", "No tricks"),
+	("drzemislawa", "Drzemisława", "Spells hit twice as hard while she stands", "She casts nothing while walking"),
+	("blefomir", "Blefomir", "2 more rerolls at the table", "Pays merchants twice as much"),
+	("mogilka", "Mogiłka", "Death hits 40% harder, every 6th kill heals", "Every hit hurts twice as much, the table does not heal"),
+	("pechoslaw", "Pechosław", "Each lost life gives spells +25%", "Only 4 lives"),
+	("zmarzlina", "Zmarzlina", "Enemies near her slow down", "Casts 25% slower"),
+	("glazimir", "Głazimir", "9 lives", "Walks 30% slower"),
+	("lunetta", "Lunetta", "Spell range +35%", "Hits 3 times weaker up close"),
+	("bulgot", "Bulgot", "In every fight one wand gets a random combo", "The other wands hit half as hard"),
+	("dukata", "Dukata", "Collects 50% more coins", "4 lives, and every hit costs 5 coins"),
+	("zaroslaw", "Żarosław", "Each main wand attack: spells +5%, up to +75%", "When idle, his beard greys: -5% every 3 seconds"),
+	("sztormir", "Sztormir", "Red hair grows on him, then jumps off and fights enemies", "A hit makes the hair fall out. He wears no hats"),
+	("neonidas", "Neonidas", "Disco every 12 seconds: enemies dance and do not attack", "He dances too and casts nothing then"),
+	("rabislaw", "Rąbisław", "Every tenth spell drops a tree on enemies", "The tree can crush him too"),
+)}
+# the first land; each has three pictures: whole, cracked, breaking. What they do is true in the game's code.
+MONSTERS = {
+"pl": (
+	("slime", "Galareta", "Skacze za magiem. Rzadko sama."),
+	("ropucha", "Ropucha", "Robi trzy skoki, każdy większy. Potem odpoczywa."),
+	("grzyb", "Grzyb", "Pluje z daleka albo pędzi prosto na maga."),
+	("sowa", "Sowa", "Trzyma się z daleka i rzuca piórami."),
+	("golem", "Golem", "Po rozbiciu zostają z niego dwa mniejsze."),
+	("krolowa", "Królowa galaret", "Boss lasu. Kiedy skacze, uciekaj z czerwonego koła.")),
+"en": (
+	("slime", "Slime", "Hops after the mage. Seldom alone."),
+	("ropucha", "Toad", "Makes three jumps, each one bigger. Then it rests."),
+	("grzyb", "Mushroom", "Spits from afar or charges straight at the mage."),
+	("sowa", "Owl", "Keeps its distance and throws feathers."),
+	("golem", "Golem", "Break it and two smaller ones remain."),
+	("krolowa", "Slime Queen", "The boss of the forest. When she jumps, run out of the red circle."))}
 # the same facts as the game's own prywatnosc.html: change both together
 POLICY = {
 "pl": [("h1", "Polityka prywatności: WIZZZRD"), ("p", "Gra nie pyta o imię, adres ani e-mail. Nie ma w niej kont."),
@@ -55,7 +105,7 @@ def tx(t):
 
 def card(t):
 	w = tx(t)
-	return ("WIZZZRD", w["page"] + t["q"], ART % (w["keyalt"], ""), LOGO, w["tag"], t["see"])
+	return ("WIZZZRD", w["page"] + t["q"], '<picture class="plain"><img src="img/wizzzrd-tall.webp" alt="%s"></picture>' % w["keyalt"], LOGO, w["tag"], t["see"])
 
 def pictures(root, out):
 	src = lambda n: Image.open(os.path.join(root, "wizzzrd", n))
@@ -67,25 +117,37 @@ def pictures(root, out):
 	save(key, "wizzzrd.webp", 1536); save(src("key-tall.webp").convert("RGB"), "wizzzrd-tall.webp", 1000); save(logo, "wizzzrd-logo.webp", 1000, 88)
 	sh = key.resize((1200, 800), Image.LANCZOS).crop((0, 90, 1200, 765))
 	lg = logo.resize((560, round(logo.height * 560 / logo.width)), Image.LANCZOS)
-	sh.paste(lg, (320, 24), lg)
+	sh.paste(lg, (320, 4), lg)
 	for l in ("pl", "en"):
 		save(sh, "wizzzrd-share-%s.jpg" % l, 1200, 85)
 		for s in SHOTS:
-			n = "%s-%s.webp" % (s, l)
-			save(src(n if os.path.exists(os.path.join(root, "wizzzrd", n)) else s + ".webp").convert("RGB"), "wizzzrd-" + n, 640)
-	h = src("heads.webp").convert("RGBA")
-	for i in range(14):
-		save(h.crop((i * h.width // 14, 0, (i + 1) * h.width // 14, h.height)), "wizzzrd-m%d.webp" % i, 150, 88)
+			if os.path.exists(os.path.join(root, "wizzzrd", "shots", l + "_" + s + ".webp")):
+				save(src("shots/%s_%s.webp" % (l, s)).convert("RGB"), "wizzzrd-shot%s-%s.webp" % (s, l), 720, 86)
+	for d in ("mages", "monsters"):
+		for n in os.listdir(os.path.join(root, "wizzzrd", d)):
+			shutil.copy(os.path.join(root, "wizzzrd", d, n), os.path.join(out, "img", "wizzzrd-" + n))
+
+def gallery(w, title, rows, hint="", cls=""):
+	"""One big figure at a time (swipe, arrows or a tap on a small one) and all of them small below."""
+	img = lambda n, a="", big=False: '<img src="img/wizzzrd-%s.webp" alt="%s"%s>' % (n, a, "" if big else ' loading="lazy"')
+	big = "".join('<article><button class="fig" aria-label="%s">%s</button><h3>%s</h3>%s</article>' % (
+		r[1], "".join(img(r[0] + p) for p in ("", "_p1", "_p2")) if cls else img(r[0]), r[1], "".join('<p%s>%s</p>' % (k, s) for k, s in zip((' class="plus"', ' class="minus"') if not cls else ("",), r[2:]) if s)) for r in rows)
+	return ('<section class="gal %s"><div class="in"><h2>%s</h2>%s<div class="stage"><button class="ar" aria-label="%s"></button><div class="track">%s</div><button class="ar" aria-label="%s"></button></div><div class="all">%s</div></div></section>\n' % (
+		cls, title, '<p class="hint">%s</p>' % hint if hint else "", w["prev"], big, w["next"], "".join('<button aria-label="%s">%s</button>' % (r[1], img(r[0])) for r in rows)))
+JS = """<script>document.querySelectorAll('.gal').forEach(g=>{const t=g.querySelector('.track'),a=[...g.querySelectorAll('.all button')],s=[...t.children],n=()=>Math.round(t.scrollLeft/t.clientWidth);let o=-1;
+const go=i=>t.scrollTo({left:((i+s.length)%s.length)*t.clientWidth,behavior:Math.abs(i-n())>2?'instant':'smooth'}),sh=()=>{const i=n();if(i!==o){o=i;a.forEach((b,k)=>b.classList.toggle('on',k===i));s.forEach((b,k)=>b.classList.toggle('on',k===i))}};
+t.addEventListener('scroll',sh,{passive:true});addEventListener('resize',sh);sh();a.forEach((b,i)=>b.onclick=()=>go(i));g.querySelectorAll('.ar').forEach((b,k)=>b.onclick=()=>go(n()+(k?1:-1)));
+g.querySelectorAll('.fig').forEach(b=>b.onclick=()=>{const m=b.children;if(m.length>1)b.dataset.p=((+b.dataset.p||0)+1)%3;b.classList.remove('hop');b.offsetWidth;b.classList.add('hop')})})</script>"""
 
 def pages(t, l, head, foot, o):
 	w = T[l]
 	b = head(t, l, "WIZZZRD – Hoshibit", w["desc"], w["page"], w["pageo"], "wizzzrd-share")
-	b += '<main><div class="hero">%s<div class="in"><h1 class="logo wz" aria-label="WIZZZRD"><img src="img/wizzzrd-logo.webp" alt=""></h1><p>%s</p><span class="soon">%s</span></div></div>\n' % (ART % (w["keyalt"], ' fetchpriority="high"'), w["tag"], t["soon"])
+	b += '<main><div class="hero tall">%s<div class="in"><h1 class="logo wz" aria-label="WIZZZRD"><img src="img/wizzzrd-logo.webp" alt=""></h1><p>%s</p></div><div class="go">%s</div></div>\n' % (ART % (w["keyalt"], ' fetchpriority="high"'), w["tag"], '<a class="soon" href="wizzzrd-demo/?%s">%s</a><span>%s</span>' % (l, w["demo"], w["full"]) if os.path.exists(o("wizzzrd-demo", "index.html")) else '<span class="soon">%s</span>' % t["soon"])
 	b += '<section class="game" id="game"><div class="in"><div class="lead"><h2>%s</h2><div>%s</div></div><div class="shots">%s</div></div></section>\n' % (
-		w["h"], "".join("<p>%s</p>" % s for s in w["p"]), "".join('<img src="img/wizzzrd-%s-%s.webp" width="640" height="1138" loading="lazy" alt="%s">' % (s, l, a) for s, a in zip(SHOTS, w["alt"])))
-	b += '<section class="mages"><div class="in"><h2>%s</h2><div>%s</div></div></section>\n' % (w["mages"], "".join('<img src="img/wizzzrd-m%d.webp" width="150" height="150" loading="lazy" alt="">' % i for i in range(14)))
+		w["h"], "".join("<p>%s</p>" % s for s in w["p"]), "".join('<img src="img/wizzzrd-shot%s-%s.webp" width="720" height="1280" loading="lazy" alt="%s">' % (s, l, a) for s, a in zip(SHOTS, w["alt"]) if os.path.exists(o("img", "wizzzrd-shot%s-%s.webp" % (s, l)))))
+	b += gallery(w, w["mages"], MAGES[l]) + gallery(w, w["mon"], MONSTERS[l], w["tap"], "mon")
 	b += '<section class="us"><div class="in"><div><h2>%s</h2><p>%s</p><p class="mail"><a href="mailto:%s">%s</a></p></div></div></section></main>\n' % (t["ct"], t["rep"], MAIL, MAIL)
-	open(o(w["page"]), "w", encoding="utf-8", newline="\n").write(b + foot(t, True, w["priv"]))
+	open(o(w["page"]), "w", encoding="utf-8", newline="\n").write(b + JS + foot(t, True, w["priv"]))
 	out, li = [], False
 	for k, s in POLICY[l]:
 		if (k == "li") != li:

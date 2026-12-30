@@ -109,13 +109,24 @@ header a:not(.brand){color:#fff;text-decoration:none;font-weight:600;display:fle
 .logo img{image-rendering:pixelated;height:auto}
 .logo img:nth-child(1){width:min(74vw,430px)}.logo img:nth-child(2){width:min(15vw,88px)}.logo img:nth-child(3){width:min(56vw,326px)}
 .hero p{margin:16px auto 0;font:400 clamp(20px,2.6vw,28px)/1.2 Lucky,Impact,sans-serif;text-shadow:0 3px 0 #170a35,0 0 18px #170a35;max-width:22em;text-wrap:balance;text-transform:uppercase}
-.wz.logo img,.card .wz img{width:min(86%,520px)!important;image-rendering:auto}.hero .wz img{width:min(82vw,560px)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
-.mages{background:#1b0e3d;padding-block:clamp(36px,5vw,60px)}.mages h2{text-align:center;margin-bottom:26px}.mages div div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,1.4vw,18px)}.mages img{width:100%;height:auto}
+.wz.logo img,.card .wz img{width:min(82%,520px)!important;image-rendering:auto}.hero .wz img{width:min(78vw,520px,58svh)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
+.gal{background:#1b0e3d;padding-block:clamp(40px,6vw,72px)}.gal.mon{background:var(--deep)}.gal h2{text-align:center}.gal .hint{text-align:center;color:var(--soft);margin:10px 0 0}
+.stage{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;max-width:620px}.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1}.track::-webkit-scrollbar{display:none}
+.track article{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;text-align:center;padding:0 8px}.track h3{font:400 clamp(26px,4vw,34px)/1.1 Lucky,Impact,sans-serif;margin:12px 0 6px;color:var(--gold)}.track p{margin:2px auto;font-size:18px;line-height:1.45;max-width:24em;text-wrap:balance;min-height:1.45em}.plus{color:#a5e85f}.minus{color:#ff9d8a}
+.gal button{border:0;padding:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.gal button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+.fig{display:block;margin:0 auto;width:min(100%,400px);height:clamp(250px,34vw,350px);position:relative;background:radial-gradient(50% 46% at 50% 54%,#7a4fd566,#7a4fd500)!important}.fig img{position:absolute;inset:0;margin:auto;height:100%;width:100%;object-fit:contain;object-position:50% 100%}.mon .fig{background:radial-gradient(50% 46% at 50% 60%,#6fa53a55,#6fa53a00)!important}.mon .fig img{height:86%;inset:auto 0 0}
+.fig img+img{opacity:0}.fig[data-p="1"] img,.fig[data-p="2"] img{opacity:0}.fig[data-p="1"] img:nth-child(2),.fig[data-p="2"] img:nth-child(3){opacity:1}
+.hop img{animation:hop .5s cubic-bezier(.3,.7,.4,1);transform-origin:50% 100%}@keyframes hop{0%{transform:none}18%{transform:scale(1.07,.9)}45%{transform:translateY(-9%) scale(.96,1.05)}78%{transform:scale(1.05,.95)}100%{transform:none}}
+.ar{width:52px;height:64px;flex:none}.ar::before{content:"";display:block;width:16px;height:16px;margin:auto;border:solid var(--gold);border-width:4px 0 0 4px;transform:rotate(-45deg);border-radius:3px}.ar:last-child::before{transform:rotate(135deg)}
+.all{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,12px);max-width:900px;margin:22px auto 0}.mon .all button{transform:scale(.8)}.mon .all button.on{transform:scale(1.05)}.mon .all{grid-template-columns:repeat(6,minmax(0,1fr));max-width:720px}.all button{aspect-ratio:1/1;opacity:.72;transform:scale(1.06);transition:.18s}.all button.on,.all button:hover{opacity:1}.all button.on{transform:scale(1.34);position:relative;z-index:1}.all img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.hero.tall{flex-direction:column;min-height:0;display:flex}.hero.tall picture{position:relative;inset:auto;height:min(100svh - 92px,66.7vw);min-height:560px;display:block}.hero.tall::after{display:none}.hero.tall .in{position:absolute;inset:0 0 auto;padding-top:clamp(56px,7svh,72px)}.hero.tall .in p{margin-top:6px}
+@media(min-width:761px){.hero.tall .in p{display:none}.hero.tall .wz img{width:min(34vw,38svh,440px)!important}.hero.tall .in{padding-top:26px}}
+.go{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:center;padding:14px 20px 20px;background:var(--deep)}.go .soon{margin:0;font-size:22px;padding:15px 28px 12px;text-decoration:none}.go span:not(.soon){color:var(--soft);font-weight:600}
 .soon{text-transform:uppercase;display:inline-block;margin-top:14px;padding:11px 20px 9px;border-radius:12px;background:var(--gold);color:#2a1500;font:400 19px/1.1 Lucky,Impact,sans-serif;box-shadow:0 5px 0 #b5790a}
 section{padding-block:clamp(44px,7vw,88px)}
 .game .in{display:grid;gap:clamp(26px,4vw,44px)}
 .lead{display:grid;gap:16px clamp(24px,5vw,72px);grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.lead p{margin:0 0 .8em;font-size:19px;color:var(--soft)}
-.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,24px)}.shots img{border-radius:18px;width:100%;height:auto}
+.shots:empty{display:none}.shots:has(img:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr));max-width:960px;margin-inline:auto}.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,24px)}.shots img{border-radius:18px;width:100%;height:auto}
 .army{background:#3f8f2e;padding-block:clamp(36px,5vw,60px) 0;overflow:clip}
 .army h2{text-align:center;text-shadow:0 4px 0 #1f5216}
 .army div div{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2vw,26px);padding-top:28px;border-bottom:14px solid #2c6a1f;margin-inline:-50vw;padding-inline:50vw}
@@ -130,16 +141,18 @@ mark{background:var(--gold);color:#2a1500;border-radius:4px;padding:1px 6px}
 .studio h1{display:flex;justify-content:center;align-items:center;gap:.28em;font:600 clamp(50px,11vw,124px)/1 Pix,monospace;text-transform:none}
 .studio p{font-size:clamp(19px,2.4vw,24px);color:var(--soft);margin:20px auto 0;max-width:27em;text-wrap:balance}
 .games{padding-top:0;background:linear-gradient(var(--deep),var(--night))}.games h2{margin-bottom:22px}.games .in{display:grid;gap:26px}
-.list{display:grid;gap:26px}
+.list{display:flex;justify-content:center;gap:26px}
+.dots{display:none}
 .list .card p{max-width:15em;text-wrap:balance}
-@media(min-width:761px){.list:not(.n1){grid-template-columns:repeat(2,minmax(0,1fr))}.list:not(.n1) .card{min-height:clamp(560px,66vw,820px)}.list:not(.n1) .card picture:not(.plain)::after{content:"";position:absolute;inset:0 0 50%;background:linear-gradient(#170a35f2 40%,#170a3500)}}
-.card{position:relative;display:flex;flex-direction:column;align-items:center;min-height:clamp(440px,50vw,590px);padding:clamp(20px,3vw,38px) 16px;border-radius:26px;overflow:hidden;color:#fff;text-decoration:none;text-align:center;background:var(--deep)}
-.card picture,.card picture img{position:absolute;inset:0;width:100%;height:100%}.card picture img{object-fit:cover;object-position:50% 100%}.card>:not(picture){position:relative}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,430px);aspect-ratio:9/18;padding:18px 16px 26px;border-radius:26px;overflow:hidden;color:#fff;text-decoration:none;text-align:center;background:var(--deep)}
+.card picture{position:absolute;inset:0 0 11%}.card picture img{position:absolute;inset:0;width:100%;height:100%}.card .soon{margin-top:auto}.card picture img{object-fit:cover;object-position:50% 100%}.card>:not(picture){position:relative}
 .card .logo img:nth-child(1){width:min(60%,350px)}.card .logo{width:100%}.card .logo img:nth-child(2){width:min(12%,71px)}.card .logo img:nth-child(3){width:min(45%,265px)}
 .card p{margin:12px 0 0;font:400 clamp(18px,2.2vw,24px)/1.2 Lucky,Impact,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #170a35,0 0 18px #170a35}
 .card:hover .soon{background:#ffe88a}
-@media(max-width:760px){.hero picture::after,.card picture:not(.plain)::after{content:"";position:absolute;inset:0 0 45%;background:linear-gradient(#170a35f2 45%,#170a3500)}.card{min-height:560px}
-.lead,.us .in{grid-template-columns:minmax(0,1fr)}.hero{min-height:min(92svh,760px)}
+@media(max-width:760px){.hero picture::after,.card picture:not(.plain)::after{content:"";position:absolute;inset:0 0 45%;background:linear-gradient(#170a35f2 45%,#170a3500)}.list{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;gap:14px;scrollbar-width:none}.list::-webkit-scrollbar{display:none}.card{flex:none;width:calc(100vw - 58px);max-width:430px;scroll-snap-align:center}
+.dots{display:flex;justify-content:center;gap:10px;margin-top:-8px}.dots i{width:10px;height:10px;border-radius:9px;background:#6a4fb0;transition:.2s}.dots i.on{width:26px;background:var(--gold)}
+.stage .ar{display:none}.hero.tall picture{height:min(100svh - 92px,177.6vw);min-height:0;overflow:hidden}.hero.tall picture img{width:auto;left:50%;right:auto;height:100%;max-width:none;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}.hero.tall picture::after{display:none}
+.lead,.us .in{grid-template-columns:minmax(0,1fr)}.hero:not(.tall){min-height:min(92svh,760px)}
 .shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px}.shots img{flex:none;width:min(66vw,270px);scroll-snap-align:center}
 .army img:nth-child(n+7){display:none}header .in{gap:4px 16px}.small{width:114px;height:auto}}
 """
@@ -177,7 +190,8 @@ def foot(t, game=True, priv=""):
 	return '<footer><div class="in"><span>© 2026 Hoshibit</span>%s<a href="mailto:%s">%s</a></div></footer></body></html>\n' % ('<a href="%s">%s</a>' % ((priv or t["priv"]) + t["q"], t["policy"]) if game else "", MAIL, MAIL)
 
 LOGO = '<img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt="">'
-ART = '<picture><source media="(max-width:760px)" srcset="img/key-tall.webp"><img src="img/key.webp" alt="%s"></picture>'
+ART = '<picture><img src="img/key-tall.webp" alt="%s"></picture>'
+DOTS = "<script>{const l=document.querySelector('.list'),d=[...document.querySelectorAll('.dots i')],f=()=>{const n=Math.round(l.scrollLeft/(l.scrollWidth-l.clientWidth||1)*(d.length-1));d.forEach((e,i)=>e.classList.toggle('on',i===n))};l.addEventListener('scroll',f,{passive:true});f()}</script>"
 # the games on the studio's page, the newest first: (name, page, picture, logo, one line, the badge)
 def GAMES(t):
 	return [WZ.card(t), ("Monsters vs Towers", t["page"] + t["q"], ART % t["keyalt"], LOGO, t["tag"], t["see"])]
@@ -193,10 +207,10 @@ for i, l in enumerate(("pl", "en")):
 	bl = MP.fill(MP.blocks(helps[l]), d, False)
 	faq = "".join("<details><summary>%s</summary><p>%s</p></details>" % (rich(m.group(1)), rich(m.group(2))) for m in (re.match(r"\*\*(.+?)\*\*\s*(.+)", s) for k, s in bl if k == "li"))
 	b = head(t, l, t["title"], t["desc"], t["home"], t["other"])
-	b += '<main><div class="studio"><div class="in"><h1>%s</h1><p>%s</p></div></div>\n<section class="games" id="games"><div class="in"><h2 style="margin:0">%s</h2><div class="list n%d">%s</div></div></section>\n' % (BIG, t["studio"], t["games"], len(GAMES(t)), "".join(
-		'<a class="card" href="%s" aria-label="%s">%s<span class="logo">%s</span><p>%s</p><span class="soon">%s</span></a>' % (p, n, a, lg, line, bd) for n, p, a, lg, line, bd in GAMES(t)))
+	b += '<main><div class="studio"><div class="in"><h1>%s</h1><p>%s</p></div></div>\n<section class="games" id="games"><div class="in"><h2 style="margin:0">%s</h2><div class="list n%d">%s</div><div class="dots">%s</div></div></section>\n' % (BIG, t["studio"], t["games"], len(GAMES(t)), "".join(
+		'<a class="card" href="%s" aria-label="%s">%s<span class="logo">%s</span><p>%s</p><span class="soon">%s</span></a>' % (p, n, a, lg, line, bd) for n, p, a, lg, line, bd in GAMES(t)), "<i></i>" * len(GAMES(t)))
 	b += '<section class="us" id="contact" style="background:var(--night);padding-top:0"><div class="in"><div><h2>%s</h2><p>%s</p></div><div><h2>%s</h2><p>%s</p><p class="mail"><a href="mailto:%s">%s</a></p></div></div></section></main>\n' % (t["about"], t["usp"], t["ct"], t["rep"], MAIL, MAIL)
-	open(o(t["home"]), "w", encoding="utf-8", newline="\n").write(b + foot(t, False))
+	open(o(t["home"]), "w", encoding="utf-8", newline="\n").write(b + DOTS + foot(t, False))
 	b = head(t, l, "Monsters vs Towers – Hoshibit", t["gdesc"], t["page"], t["pageo"])
 	b += ('<main><div class="hero"><picture><source media="(max-width:760px)" srcset="img/key-tall.webp"><img src="img/key.webp" alt="%s" fetchpriority="high"></picture><div class="in">'
 		'<h1 class="logo" aria-label="Monsters vs Towers"><img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt=""></h1><p>%s</p><span class="soon">%s</span></div></div>\n') % (t["keyalt"], t["tag"], t["soon"])
