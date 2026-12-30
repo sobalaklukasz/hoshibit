@@ -3,10 +3,10 @@
   python build.py <folder of the monsters-vs-towers repo> [--preview]
 
 Writes docs/ (GitHub Pages serves it): index.html + pl.html = the studio with all its games (GAMES below), then for each game a page and a privacy policy of
-its own, English and Polish (-pl). Polish visitors (the phone's time zone or language) are taken from an English address to the Polish page; "?en" in the
+its own, English and Polish (-pl). WIZZZRD's texts, policy and pictures are in wizzzrd.py and wizzzrd/. Polish visitors (the phone's time zone or language) are taken from an English address to the Polish page; "?en" in the
 address keeps English. A new game: one more entry in GAMES, its pictures and its page. The addresses given to the stores never change.
 Texts: never "we" / "our"; no platforms; nothing on where the name comes from (the owner, 2026-12-30).
---mock <folder>: the same site with a second, pretend game, written there, only to look at.
+--mock <folder>: the same site written there, only to look at.
 """
 import html, json, os, re, shutil, sys
 from PIL import Image
@@ -20,6 +20,7 @@ MAIL = "contact@hoshibit.com"
 sys.path.insert(0, os.path.join(GAME, "tools"))
 sys.argv = sys.argv[:1]
 import make_policy as MP
+import wizzzrd as WZ
 
 g = lambda *p: os.path.join(GAME, *p)
 o = lambda *p: os.path.join(OUT, *p)
@@ -62,13 +63,7 @@ print("monsters:", have)
 for f in ("LuckiestGuy-Regular.ttf", "LuckiestGuy-LICENSE.txt", "PixelifySans.ttf", "PixelifySans-OFL.txt"):
 	shutil.copy(g("assets", "fonts", f), o("font", f))
 
-if MOCK:
-	F = os.path.join(os.path.dirname(ROOT), "2wieza", "figurki", "g")
-	a = Image.open(os.path.join(F, "menu5.webp")).convert("RGB").crop((0, 150, 846, 1480)); a.save(o("img", "mock.webp"), quality=85)
-	a = Image.open(os.path.join(F, "logo.webp")).convert("RGBA")
-	word = a.crop((0, 195, a.width, 430)); z = a.crop((440, 1000, 660, 1240)); z = z.crop(z.getbbox())
-	word.alpha_composite(z, (548 - z.width // 2, 215 - z.height))
-	word.crop(word.getbbox()).save(o("img", "mock-logo.png"))
+WZ.pictures(ROOT, OUT)
 open(o(".nojekyll"), "w").close()
 open(o("CNAME"), "w", newline="\n").write("hoshibit.com\n") # GitHub Pages: the site's own domain
 # --- the logo, picked by the owner 2026-12-30: "E11" = two rows, blue and pink, and a thin golden star with loose bits round it
@@ -114,6 +109,8 @@ header a:not(.brand){color:#fff;text-decoration:none;font-weight:600;display:fle
 .logo img{image-rendering:pixelated;height:auto}
 .logo img:nth-child(1){width:min(74vw,430px)}.logo img:nth-child(2){width:min(15vw,88px)}.logo img:nth-child(3){width:min(56vw,326px)}
 .hero p{margin:16px auto 0;font:400 clamp(20px,2.6vw,28px)/1.2 Lucky,Impact,sans-serif;text-shadow:0 3px 0 #170a35,0 0 18px #170a35;max-width:22em;text-wrap:balance;text-transform:uppercase}
+.wz.logo img,.card .wz img{width:min(86%,520px)!important;image-rendering:auto}.hero .wz img{width:min(82vw,560px)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
+.mages{background:#1b0e3d;padding-block:clamp(36px,5vw,60px)}.mages h2{text-align:center;margin-bottom:26px}.mages div div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,1.4vw,18px)}.mages img{width:100%;height:auto}
 .soon{text-transform:uppercase;display:inline-block;margin-top:14px;padding:11px 20px 9px;border-radius:12px;background:var(--gold);color:#2a1500;font:400 19px/1.1 Lucky,Impact,sans-serif;box-shadow:0 5px 0 #b5790a}
 section{padding-block:clamp(44px,7vw,88px)}
 .game .in{display:grid;gap:clamp(26px,4vw,44px)}
@@ -167,25 +164,23 @@ T = {
 	ct="Contact", help="Help", rep="Any comments:", policy="Privacy policy", keyalt="Monsters storm a castle"),
 }
 
-def head(t, l, title, desc, me, them):
+def head(t, l, title, desc, me, them, share="share"):
 	pre = "" if l == "pl" else ('<script>if(!location.search.startsWith("?en")&&(/^pl/i.test(navigator.language)||Intl.DateTimeFormat().resolvedOptions().timeZone=="Europe/Warsaw"))'
 		'location.replace("%s"+location.hash)</script>' % them)
 	return ('<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>%s</title>%s'
 		'<meta name="description" content="%s"><meta name="theme-color" content="#24124f"><link rel="icon" href="favicon.svg"><link rel="alternate" hreflang="%s" href="https://hoshibit.com/%s"><link rel="canonical" href="https://hoshibit.com/%s">'
-		'<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://hoshibit.com/img/share-%s.jpg"><link rel="stylesheet" href="style.css"></head><body>\n'
+		'<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://hoshibit.com/img/%s-%s.jpg"><link rel="stylesheet" href="style.css"></head><body>\n'
 		'<header><div class="in"><a class="brand" href="%s">%s</a><a href="%s#games">%s</a><a href="%s#contact">%s</a><a href="%s" lang="%s">%s</a></div></header>\n') % (
-		l, title, pre, desc, t["olang"], them.split("?")[0], me.replace("index.html", ""), title, desc, l, t["home"] + t["q"], SMALL, t["home"] + t["q"], t["nav"][0], t["home"] + t["q"], t["nav"][1], them, t["olang"], t["oname"])
+		l, title, pre, desc, t["olang"], them.split("?")[0], me.replace("index.html", ""), title, desc, share, l, t["home"] + t["q"], SMALL, t["home"] + t["q"], t["nav"][0], t["home"] + t["q"], t["nav"][1], them, t["olang"], t["oname"])
 
-def foot(t, game=True):
-	return '<footer><div class="in"><span>© 2026 Hoshibit</span>%s<a href="mailto:%s">%s</a></div></footer></body></html>\n' % ('<a href="%s">%s</a>' % (t["priv"] + t["q"], t["policy"]) if game else "", MAIL, MAIL)
+def foot(t, game=True, priv=""):
+	return '<footer><div class="in"><span>© 2026 Hoshibit</span>%s<a href="mailto:%s">%s</a></div></footer></body></html>\n' % ('<a href="%s">%s</a>' % ((priv or t["priv"]) + t["q"], t["policy"]) if game else "", MAIL, MAIL)
 
 LOGO = '<img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt="">'
 ART = '<picture><source media="(max-width:760px)" srcset="img/key-tall.webp"><img src="img/key.webp" alt="%s"></picture>'
 # the games on the studio's page, the newest first: (name, page, picture, logo, one line, the badge)
 def GAMES(t):
-	art = ART if not MOCK else '<picture><img src="img/key-tall.webp" alt="%s"></picture>'
-	return [("Monsters vs Towers", t["page"] + t["q"], art % t["keyalt"], LOGO, t["tag"], t["see"])] + ([("Wizzzrd", "#", '<picture class="plain"><img src="img/mock.webp" alt=""></picture>', '<img src="img/mock-logo.png" alt="" style="image-rendering:auto">',
-		("Magia, kości i szop" if t["q"] == "" else "Magic, dice and a raccoon"), t["see"])] if MOCK else [])
+	return [WZ.card(t), ("Monsters vs Towers", t["page"] + t["q"], ART % t["keyalt"], LOGO, t["tag"], t["see"])]
 
 def rich(s):
 	s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(s, quote=False))
@@ -218,4 +213,5 @@ for i, l in enumerate(("pl", "en")):
 		tag = {"h1": "h1", "h": "h3", "li": "li", "p": "p"}[k]
 		out.append("<%s>%s</%s>" % (tag, rich(s), tag))
 	open(o(t["priv"]), "w", encoding="utf-8", newline="\n").write(head(t, l, t["policy"] + " – Monsters vs Towers", t["policy"] + ": Monsters vs Towers, Hoshibit.", t["priv"], t["privo"]) + '<main class="text"><div class="in">%s</div></main>\n' % "\n".join(out) + foot(t))
+	WZ.pages(t, l, head, foot, o)
 print("missing:", missing, "| MB:", round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs) / 1e6, 2))

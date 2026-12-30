@@ -20,6 +20,8 @@ header a:not(.brand){color:#fff;text-decoration:none;font-weight:600;display:fle
 .logo img{image-rendering:pixelated;height:auto}
 .logo img:nth-child(1){width:min(74vw,430px)}.logo img:nth-child(2){width:min(15vw,88px)}.logo img:nth-child(3){width:min(56vw,326px)}
 .hero p{margin:16px auto 0;font:400 clamp(20px,2.6vw,28px)/1.2 Lucky,Impact,sans-serif;text-shadow:0 3px 0 #170a35,0 0 18px #170a35;max-width:22em;text-wrap:balance;text-transform:uppercase}
+.wz.logo img,.card .wz img{width:min(86%,520px)!important;image-rendering:auto}.hero .wz img{width:min(82vw,560px)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
+.mages{background:#1b0e3d;padding-block:clamp(36px,5vw,60px)}.mages h2{text-align:center;margin-bottom:26px}.mages div div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,1.4vw,18px)}.mages img{width:100%;height:auto}
 .soon{text-transform:uppercase;display:inline-block;margin-top:14px;padding:11px 20px 9px;border-radius:12px;background:var(--gold);color:#2a1500;font:400 19px/1.1 Lucky,Impact,sans-serif;box-shadow:0 5px 0 #b5790a}
 section{padding-block:clamp(44px,7vw,88px)}
 .game .in{display:grid;gap:clamp(26px,4vw,44px)}
