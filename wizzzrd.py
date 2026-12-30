@@ -11,65 +11,65 @@ T = {
 		"Potem wchodzisz na arenę. Mag czaruje sam, a ty prowadzisz go tak, żeby nikt go nie dotknął.",
 		"W Przygodzie przechodzisz pięć krain. W Egzaminie kości losują krainę, potwory i bossa, więc każdy jest inny. Można go zdawać we dwóch."),
 	alt=("",) * 6,
-	mages="14 magów, żaden się nie wyspał", mon="Potwory z Mrocznego lasu", tap="Stuknij potwora, a pęknie", demo="Zagraj w demo", full="Cała gra wkrótce", prev="Poprzedni", next="Następny", keyalt="Zmęczony mag, żabi król, brodaty czarodziej, lis i szop grają przy stole w kości"),
+	mages="14 magów, żaden się nie wyspał", mon="Potwory z Mrocznego lasu", demo="Zagraj w demo", full="Cała gra wkrótce", prev="Poprzedni", next="Następny", keyalt="Zmęczony mag, żabi król, brodaty czarodziej, lis i szop grają przy stole w kości"),
 "en": dict(page="wizzzrd.html", pageo="wizzzrd-pl.html", priv="wizzzrd-privacy.html", privo="wizzzrd-privacy-pl.html",
 	tag="Magic, dice and a raccoon", desc="WIZZZRD: roll dice, build your own spells and try them in a fight. 14 tired mages, 10 elements and a raccoon.", h="Roll the dice, build your own spells",
 	p=("Every die is an element. Put it in a wand, mix it with others and see in a fight what you have made. Even fire and water mix.",
 		"Then you enter the arena. The mage casts on his own, and you lead him so that nobody touches him.",
 		"The Adventure takes you through five lands. In the Exam the dice pick the land, the monsters and the boss, so each one is different. Two can take it together."),
 	alt=("",) * 6,
-	mages="14 mages, not one of them slept well", mon="Monsters of the Dark Forest", tap="Tap a monster to crack it", demo="Play the demo", full="Full game coming soon", prev="Previous", next="Next", keyalt="A tired mage, a frog king, a bearded wizard, a fox and a raccoon play dice at a table"),
+	mages="14 mages, not one of them slept well", mon="Monsters of the Dark Forest", demo="Play the demo", full="Full game coming soon", prev="Previous", next="Next", keyalt="A tired mage, a frog king, a bearded wizard, a fox and a raccoon play dice at a table"),
 }
-# (picture, name, good side, bad side): the game's own words
+# (picture, name). Only names on the site, no details (the owner, 2026-12-31)
 MAGES = {
 "pl": (
-	("kichot", "Kichot", "", "Żadnych sztuczek"),
-	("drzemislawa", "Drzemisława", "Gdy stoi, czary biją 2 razy mocniej", "Gdy idzie, nie czaruje"),
-	("blefomir", "Blefomir", "2 przerzuty więcej przy stole", "U kupców płaci 2 razy więcej"),
-	("mogilka", "Mogiłka", "Śmierć bije o 40% mocniej, a co 6. zabity wróg leczy", "Każdy cios boli 2 razy mocniej, a stół nie leczy"),
-	("pechoslaw", "Pechosław", "Każde stracone życie to czary +25%", "Ma tylko 4 życia"),
-	("zmarzlina", "Zmarzlina", "Wrogowie blisko niej zwalniają", "Czaruje o 25% wolniej"),
-	("glazimir", "Głazimir", "Ma 9 żyć", "Chodzi o 30% wolniej"),
-	("lunetta", "Lunetta", "Zasięg czarów +35%", "Z bliska bije 3 razy słabiej"),
-	("bulgot", "Bulgot", "W każdej walce jedna różdżka dostaje losowe combo", "Pozostałe różdżki biją 2 razy słabiej"),
-	("dukata", "Dukata", "Zbiera o połowę więcej monet", "Ma 4 życia, a każdy cios zabiera jej 5 monet"),
-	("zaroslaw", "Żarosław", "Każdy atak główną różdżką: czary +5%, do +75%", "Bez ataku broda siwieje: -5% co 3 sekundy"),
-	("sztormir", "Sztormir", "Rosną mu rude włosy, a potem zeskakują i biją wrogów", "Po ciosie włosy wypadają. Nie nosi kapeluszy"),
-	("neonidas", "Neonidas", "Co 12 sekund włącza disco: wrogowie tańczą i nie atakują", "On też tańczy i wtedy nie czaruje"),
-	("rabislaw", "Rąbisław", "Co dziesiąty czar przewraca drzewo na wrogów", "Drzewo może przygnieść i jego"),
+	("kichot", "Kichot"),
+	("drzemislawa", "Drzemisława"),
+	("blefomir", "Blefomir"),
+	("mogilka", "Mogiłka"),
+	("pechoslaw", "Pechosław"),
+	("zmarzlina", "Zmarzlina"),
+	("glazimir", "Głazimir"),
+	("lunetta", "Lunetta"),
+	("bulgot", "Bulgot"),
+	("dukata", "Dukata"),
+	("zaroslaw", "Żarosław"),
+	("sztormir", "Sztormir"),
+	("neonidas", "Neonidas"),
+	("rabislaw", "Rąbisław"),
 ),
 "en": (
-	("kichot", "Kichot", "", "No tricks"),
-	("drzemislawa", "Drzemisława", "Spells hit twice as hard while she stands", "She casts nothing while walking"),
-	("blefomir", "Blefomir", "2 more rerolls at the table", "Pays merchants twice as much"),
-	("mogilka", "Mogiłka", "Death hits 40% harder, every 6th kill heals", "Every hit hurts twice as much, the table does not heal"),
-	("pechoslaw", "Pechosław", "Each lost life gives spells +25%", "Only 4 lives"),
-	("zmarzlina", "Zmarzlina", "Enemies near her slow down", "Casts 25% slower"),
-	("glazimir", "Głazimir", "9 lives", "Walks 30% slower"),
-	("lunetta", "Lunetta", "Spell range +35%", "Hits 3 times weaker up close"),
-	("bulgot", "Bulgot", "In every fight one wand gets a random combo", "The other wands hit half as hard"),
-	("dukata", "Dukata", "Collects 50% more coins", "4 lives, and every hit costs 5 coins"),
-	("zaroslaw", "Żarosław", "Each main wand attack: spells +5%, up to +75%", "When idle, his beard greys: -5% every 3 seconds"),
-	("sztormir", "Sztormir", "Red hair grows on him, then jumps off and fights enemies", "A hit makes the hair fall out. He wears no hats"),
-	("neonidas", "Neonidas", "Disco every 12 seconds: enemies dance and do not attack", "He dances too and casts nothing then"),
-	("rabislaw", "Rąbisław", "Every tenth spell drops a tree on enemies", "The tree can crush him too"),
+	("kichot", "Kichot"),
+	("drzemislawa", "Drzemisława"),
+	("blefomir", "Blefomir"),
+	("mogilka", "Mogiłka"),
+	("pechoslaw", "Pechosław"),
+	("zmarzlina", "Zmarzlina"),
+	("glazimir", "Głazimir"),
+	("lunetta", "Lunetta"),
+	("bulgot", "Bulgot"),
+	("dukata", "Dukata"),
+	("zaroslaw", "Żarosław"),
+	("sztormir", "Sztormir"),
+	("neonidas", "Neonidas"),
+	("rabislaw", "Rąbisław"),
 )}
-# the first land; each has three pictures: whole, cracked, breaking. What they do is true in the game's code.
+# the first land; each has three pictures: whole, cracked, breaking.
 MONSTERS = {
 "pl": (
-	("slime", "Galareta", "Skacze za magiem. Rzadko sama."),
-	("ropucha", "Ropucha", "Robi trzy skoki, każdy większy. Potem odpoczywa."),
-	("grzyb", "Grzyb", "Pluje z daleka albo pędzi prosto na maga."),
-	("sowa", "Sowa", "Trzyma się z daleka i rzuca piórami."),
-	("golem", "Golem", "Po rozbiciu zostają z niego dwa mniejsze."),
-	("krolowa", "Królowa galaret", "Boss lasu. Kiedy skacze, uciekaj z czerwonego koła.")),
+	("slime", "Galareta"),
+	("ropucha", "Ropucha"),
+	("grzyb", "Grzyb"),
+	("sowa", "Sowa"),
+	("golem", "Golem"),
+	("krolowa", "Królowa galaret")),
 "en": (
-	("slime", "Slime", "Hops after the mage. Seldom alone."),
-	("ropucha", "Toad", "Makes three jumps, each one bigger. Then it rests."),
-	("grzyb", "Mushroom", "Spits from afar or charges straight at the mage."),
-	("sowa", "Owl", "Keeps its distance and throws feathers."),
-	("golem", "Golem", "Break it and two smaller ones remain."),
-	("krolowa", "Slime Queen", "The boss of the forest. When she jumps, run out of the red circle."))}
+	("slime", "Slime"),
+	("ropucha", "Toad"),
+	("grzyb", "Mushroom"),
+	("sowa", "Owl"),
+	("golem", "Golem"),
+	("krolowa", "Slime Queen"))}
 # the same facts as the game's own prywatnosc.html: change both together
 POLICY = {
 "pl": [("h1", "Polityka prywatności: WIZZZRD"), ("p", "Gra nie pyta o imię, adres ani e-mail. Nie ma w niej kont."),
@@ -127,13 +127,12 @@ def pictures(root, out):
 		for n in os.listdir(os.path.join(root, "wizzzrd", d)):
 			shutil.copy(os.path.join(root, "wizzzrd", d, n), os.path.join(out, "img", "wizzzrd-" + n))
 
-def gallery(w, title, rows, hint="", cls=""):
+def gallery(w, title, rows, cls=""):
 	"""One big figure at a time (swipe, arrows or a tap on a small one) and all of them small below."""
 	img = lambda n, a="", big=False: '<img src="img/wizzzrd-%s.webp" alt="%s"%s>' % (n, a, "" if big else ' loading="lazy"')
-	big = "".join('<article><button class="fig" aria-label="%s">%s</button><h3>%s</h3>%s</article>' % (
-		r[1], "".join(img(r[0] + p) for p in ("", "_p1", "_p2")) if cls else img(r[0]), r[1], "".join('<p%s>%s</p>' % (k, s) for k, s in zip((' class="plus"', ' class="minus"') if not cls else ("",), r[2:]) if s)) for r in rows)
-	return ('<section class="gal %s"><div class="in"><h2>%s</h2>%s<div class="stage"><button class="ar" aria-label="%s"></button><div class="track">%s</div><button class="ar" aria-label="%s"></button></div><div class="all">%s</div></div></section>\n' % (
-		cls, title, '<p class="hint">%s</p>' % hint if hint else "", w["prev"], big, w["next"], "".join('<button aria-label="%s">%s</button>' % (r[1], img(r[0])) for r in rows)))
+	big = "".join('<article><button class="fig" aria-label="%s">%s</button><h3>%s</h3></article>' % (n, "".join(img(p + k) for k in ("", "_p1", "_p2")) if cls else img(p), n) for p, n in rows)
+	return ('<section class="gal %s"><div class="in"><h2>%s</h2><div class="stage"><button class="ar" aria-label="%s"></button><div class="track">%s</div><button class="ar" aria-label="%s"></button></div><div class="all">%s</div></div></section>\n' % (
+		cls, title, w["prev"], big, w["next"], "".join('<button aria-label="%s">%s</button>' % (r[1], img(r[0])) for r in rows)))
 JS = """<script>document.querySelectorAll('.gal').forEach(g=>{const t=g.querySelector('.track'),a=[...g.querySelectorAll('.all button')],s=[...t.children],n=()=>Math.round(t.scrollLeft/t.clientWidth);let o=-1;
 const go=i=>t.scrollTo({left:((i+s.length)%s.length)*t.clientWidth,behavior:Math.abs(i-n())>2?'instant':'smooth'}),sh=()=>{const i=n();if(i!==o){o=i;a.forEach((b,k)=>b.classList.toggle('on',k===i));s.forEach((b,k)=>b.classList.toggle('on',k===i))}};
 t.addEventListener('scroll',sh,{passive:true});addEventListener('resize',sh);sh();a.forEach((b,i)=>b.onclick=()=>go(i));g.querySelectorAll('.ar').forEach((b,k)=>b.onclick=()=>go(n()+(k?1:-1)));
@@ -145,7 +144,7 @@ def pages(t, l, head, foot, o):
 	b += '<main><div class="hero tall">%s<div class="in"><h1 class="logo wz" aria-label="WIZZZRD"><img src="img/wizzzrd-logo.webp" alt=""></h1><p>%s</p></div><div class="go">%s</div></div>\n' % (ART % (w["keyalt"], ' fetchpriority="high"'), w["tag"], '<a class="soon" href="wizzzrd-demo/?%s">%s</a><span>%s</span>' % (l, w["demo"], w["full"]) if os.path.exists(o("wizzzrd-demo", "index.html")) else '<span class="soon">%s</span>' % t["soon"])
 	b += '<section class="game" id="game"><div class="in"><div class="lead"><h2>%s</h2><div>%s</div></div><div class="shots">%s</div></div></section>\n' % (
 		w["h"], "".join("<p>%s</p>" % s for s in w["p"]), "".join('<img src="img/wizzzrd-shot%s-%s.webp" width="720" height="1280" loading="lazy" alt="%s">' % (s, l, a) for s, a in zip(SHOTS, w["alt"]) if os.path.exists(o("img", "wizzzrd-shot%s-%s.webp" % (s, l)))))
-	b += gallery(w, w["mages"], MAGES[l]) + gallery(w, w["mon"], MONSTERS[l], w["tap"], "mon")
+	b += gallery(w, w["mages"], MAGES[l]) + gallery(w, w["mon"], MONSTERS[l], "mon")
 	b += '<section class="us"><div class="in"><div><h2>%s</h2><p>%s</p><p class="mail"><a href="mailto:%s">%s</a></p></div></div></section></main>\n' % (t["ct"], t["rep"], MAIL, MAIL)
 	open(o(w["page"]), "w", encoding="utf-8", newline="\n").write(b + JS + foot(t, True, w["priv"]))
 	out, li = [], False
