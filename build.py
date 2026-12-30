@@ -70,17 +70,14 @@ if MOCK:
 	word.alpha_composite(z, (548 - z.width // 2, 215 - z.height))
 	word.crop(word.getbbox()).save(o("img", "mock-logo.png"))
 open(o(".nojekyll"), "w").close()
-# --- the star of the name, on a grid of 9 (a five-pointed star does not read at this size: a sparkle does)
-STAR = ["....#....", "....#....", "...###...", "..#####..", "#########", "..#####..", "...###...", "....#....", "....#...."]
-star = '<svg class="star" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">%s</svg>' % "".join(
-	'<rect x="%d" y="%d" width="%d" height="1"/>' % (r.index("#"), y, r.count("#")) for y, r in enumerate(STAR))
-open(o("favicon.svg"), "w", encoding="utf-8", newline="\n").write(star.replace('class="star"', 'xmlns="http://www.w3.org/2000/svg"').replace("<rect", '<rect fill="#ffd84a"').replace('aria-hidden="true">', '><rect width="9" height="9" fill="#24124f"/>', 1))
-
+# --- the logo, picked by the owner 2026-12-30: "E11" = two rows, blue and pink, and a thin golden star with loose bits round it
+STAR = ["....#....", ".c..#..p.", "....#....", "...###...", "####W####", "...###...", "....#....", ".p..#..c.", "....#...."]
+INK = {"#": "#ffd84a", "W": "#ffffff", "p": "#ff6096", "c": "#5ad2ff"}
 GL = {"H": ["##...##"] * 3 + ["#######"] * 2 + ["##...##"] * 4, "O": [".#####.", "#######"] + ["##...##"] * 5 + ["#######", ".#####."],
 	"S": [".######", "#######", "##.....", "######.", ".######", ".....##", ".....##", "#######", "######."], "I": ["####"] * 2 + [".##."] * 5 + ["####"] * 2,
 	"B": ["######.", "#######", "##...##", "######.", "######.", "##...##", "##...##", "#######", "######."], "T": ["######"] * 2 + ["..##.."] * 7}
-def grid(rows, x, y, col):
-	return "".join('<rect x="%d" y="%d" width="%d" height="1" fill="%s"/>' % (x + m.start(), y + i, len(m.group()), col) for i, r in enumerate(rows) for m in re.finditer("#+", r))
+def grid(rows, x, y, col=""):
+	return "".join('<rect x="%d" y="%d" width="%d" height="1" fill="%s"/>' % (x + m.start(), y + i, len(m.group()), col or INK[m.group()[0]]) for i, r in enumerate(rows) for m in re.finditer("#+|W+|p+|c+", r))
 def words(parts, w, h, cls):
 	out = ""
 	for text, x, y, col in parts:
@@ -89,8 +86,10 @@ def words(parts, w, h, cls):
 		for c in text:
 			out += grid(GL[c], x, y, col); x += len(GL[c][0]) + 2
 	return '<svg class="%s" viewBox="0 0 %d %d" shape-rendering="crispEdges" role="img" aria-label="Hoshibit">%s</svg>' % (cls, w, h, out)
-BIG = words([("HOSHI", 0, 0, "#5ad2ff"), ("BIT", 0, 13, "#ff6096"), (STAR, 28, 13, "#ffd84a")], 40, 22, "big")
-SMALL = words([(STAR, 0, 0, "#ffd84a"), ("HOSHI", 13, 0, "#5ad2ff"), ("BIT", 55, 0, "#ff6096")], 76, 9, "small")
+BIG = words([("HOSHI", 0, 0, "#5ad2ff"), ("BIT", 0, 13, "#ff6096"), (STAR, 28, 13, "")], 40, 22, "big")
+SMALL = words([(STAR, 0, 0, ""), ("HOSHI", 13, 0, "#5ad2ff"), ("BIT", 55, 0, "#ff6096")], 76, 9, "small")
+
+open(o("favicon.svg"), "w", encoding="utf-8", newline="\n").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect width="11" height="11" fill="#24124f"/>%s</svg>' % grid(STAR, 1, 1))
 
 CSS = """@font-face{font-family:Lucky;src:url(font/LuckiestGuy-Regular.ttf);font-display:swap}
 @font-face{font-family:Pix;src:url(font/PixelifySans.ttf);font-weight:400 700;font-display:swap}
