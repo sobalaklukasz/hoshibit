@@ -6,18 +6,22 @@ MAIL = "contact@hoshibit.com"
 SHOTS = ("1", "2", "3", "4", "5", "6") # wizzzrd/shots/<language>_<number>.webp, 1080 x 1920: finished store pictures (the owner: raw screenshots look terrible)
 T = {
 "pl": dict(page="wizzzrd-pl.html", pageo="wizzzrd.html?en", priv="wizzzrd-privacy-pl.html", privo="wizzzrd-privacy.html?en",
-	tag="Magia, kości i szop", desc="WIZZZRD: rzucasz kośćmi, układasz czary i sprawdzasz je w walce. 14 zmęczonych magów, 10 żywiołów i szop.", h="Rzuć kośćmi i ułóż własne czary",
-	p=("Każda kość to żywioł. Wkładasz go do różdżki, łączysz z innymi i sprawdzasz w walce, co wyszło. Ogień z wodą też da się połączyć.",
-		"Potem wchodzisz na arenę. Mag czaruje sam, a ty prowadzisz go tak, żeby nikt go nie dotknął.",
-		"W Przygodzie przechodzisz pięć krain. W Egzaminie kości losują krainę, potwory i bossa, więc każdy jest inny. Można go zdawać we dwóch."),
-	alt=("",) * 6,
+	tag="Magia, kości i szop", desc="WIZZZRD: rzucasz kośćmi, układasz czary i sprawdzasz je w walce. 14 zmęczonych magów, 10 żywiołów i szop.",
+	how=(("rzut", "Rzuć kośćmi", "Na każdej ściance czeka inny żywioł."), ("uklad", "Ułóż czary", "Włóż żywioły do różdżek i łącz je. Nawet ogień z wodą."), ("walka", "Uciekaj i czaruj", "Mag czaruje sam. Ty pilnujesz, żeby nikt go nie dotknął.")),
+	el="10 żywiołów", els=("Ogień", "Woda", "Piorun", "Natura", "Zimno", "Trucizna", "Kamień", "Wiatr", "Światło", "Śmierć"),
+	lands="12 krain", landn=("Mroczny las", "Mgliste bagno", "Lodowa jaskinia", "Stary cmentarz", "Świątynia gwiazd", "Stara kopalnia", "Gorące piaski", "Ogniste pola", "Kraina słodyczy", "Dno morza", "Zaczarowana biblioteka", "Nocny cyrk"),
+	exam="Egzamin", examp="Kości losują krainę, potwory i bossa. Każdy egzamin jest inny. Można go zdawać we dwóch.",
+	shots="Zobacz z bliska", end="Szop już trzyma kubek",
+	alt=("Mag z trzema różdżkami walczy z potworami", "Kości z żywiołami wypadają z kubka", "Dwa żywioły łączą się w burzę", "Boss atakuje, a mag ucieka z czerwonych kół", "Potwory z krainy słodyczy, dna morza i cyrku", "Czternastu magów"),
 	mages="14 magów, żaden się nie wyspał", mon="Potwory z Mrocznego lasu", demo="Zagraj w demo", full="Cała gra wkrótce", prev="Poprzedni", next="Następny", keyalt="Zmęczony mag, żabi król, brodaty czarodziej, lis i szop grają przy stole w kości"),
 "en": dict(page="wizzzrd.html", pageo="wizzzrd-pl.html", priv="wizzzrd-privacy.html", privo="wizzzrd-privacy-pl.html",
-	tag="Magic, dice and a raccoon", desc="WIZZZRD: roll dice, build your own spells and try them in a fight. 14 tired mages, 10 elements and a raccoon.", h="Roll the dice, build your own spells",
-	p=("Every die is an element. Put it in a wand, mix it with others and see in a fight what you have made. Even fire and water mix.",
-		"Then you enter the arena. The mage casts on his own, and you lead him so that nobody touches him.",
-		"The Adventure takes you through five lands. In the Exam the dice pick the land, the monsters and the boss, so each one is different. Two can take it together."),
-	alt=("",) * 6,
+	tag="Magic, dice and a raccoon", desc="WIZZZRD: roll dice, build your own spells and try them in a fight. 14 tired mages, 10 elements and a raccoon.",
+	how=(("rzut", "Roll the dice", "Every side holds a different element."), ("uklad", "Build your spells", "Put the elements in your wands and join them. Even fire and water."), ("walka", "Run and cast", "The mage casts on his own. You make sure nobody touches him.")),
+	el="10 elements", els=("Fire", "Water", "Lightning", "Nature", "Ice", "Poison", "Stone", "Wind", "Light", "Death"),
+	lands="12 lands", landn=("Dark forest", "Misty swamp", "Ice cave", "Old graveyard", "Temple of stars", "Old mine", "Hot sands", "Fiery fields", "Land of Sweets", "Bottom of the sea", "Enchanted library", "Night circus"),
+	exam="The Exam", examp="The dice pick the land, the monsters and the boss. Every exam is different. Two can take it together.",
+	shots="A closer look", end="The raccoon is holding the cup",
+	alt=("A mage with three wands fights monsters", "Dice with elements fall out of a cup", "Two elements join into a storm", "A boss attacks and the mage runs from the red circles", "Monsters of the Land of Sweets, the sea and the circus", "Fourteen mages"),
 	mages="14 mages, not one of them slept well", mon="Monsters of the Dark Forest", demo="Play the demo", full="Full game coming soon", prev="Previous", next="Next", keyalt="A tired mage, a frog king, a bearded wizard, a fox and a raccoon play dice at a table"),
 }
 # (picture, name). Only names on the site, no details (the owner, 2026-12-31)
@@ -95,6 +99,7 @@ POLICY = {
 	("h3", "Children"), ("p", "Anyone under 16 should show this page to a parent or guardian."),
 	("h3", "Contact"), ("p", "@"), ("p", "Last change: 31 December 2026")],
 }
+LANDS = ("las", "bagno", "jaskinia", "cmentarz", "swiatynia", "kopalnia", "piaski", "wulkan", "slodycze", "glebina", "biblioteka", "cyrk")
 LOGO = '<span class="logo wz" style="display:grid"><img src="img/wizzzrd-logo.webp" alt=""></span>'
 ART = '<picture><source media="(max-width:760px)" srcset="img/wizzzrd-tall.webp"><img src="img/wizzzrd.webp" alt="%s"%s></picture>'
 
@@ -121,7 +126,13 @@ def pictures(root, out):
 		for s in SHOTS:
 			if os.path.exists(os.path.join(root, "wizzzrd", "shots", l + "_" + s + ".webp")):
 				save(src("shots/%s_%s.webp" % (l, s)).convert("RGB"), "wizzzrd-shot%s-%s.webp" % (s, l), 720, 86)
-	for d in ("mages", "monsters"):
+	for n in LANDS:
+		if os.path.exists(os.path.join(root, "wizzzrd", "lands", n + ".webp")):
+			save(src("lands/%s.webp" % n).convert("RGB"), "wizzzrd-land-%s.webp" % n, 660, 84)
+	os.makedirs(os.path.join(out, "film"), exist_ok=True)
+	for n in os.listdir(os.path.join(root, "wizzzrd", "film")) if os.path.isdir(os.path.join(root, "wizzzrd", "film")) else ():
+		shutil.copy(os.path.join(root, "wizzzrd", "film", n), os.path.join(out, "film", n))
+	for d in ("mages", "monsters", "ui"):
 		for n in os.listdir(os.path.join(root, "wizzzrd", d)):
 			shutil.copy(os.path.join(root, "wizzzrd", d, n), os.path.join(out, "img", "wizzzrd-" + n))
 
@@ -134,16 +145,32 @@ def gallery(w, title, rows, cls=""):
 JS = """<script>document.querySelectorAll('.gal').forEach(g=>{const t=g.querySelector('.track'),a=[...g.querySelectorAll('.all button')],s=[...t.children],n=()=>Math.round(t.scrollLeft/t.clientWidth);let o=-1;
 const go=i=>t.scrollTo({left:((i+s.length)%s.length)*t.clientWidth,behavior:Math.abs(i-n())>2?'instant':'smooth'}),sh=()=>{const i=n();if(i!==o){o=i;a.forEach((b,k)=>b.classList.toggle('on',k===i));s.forEach((b,k)=>b.classList.toggle('on',k===i))}};
 t.addEventListener('scroll',sh,{passive:true});addEventListener('resize',sh);sh();a.forEach((b,i)=>b.onclick=()=>go(i));g.querySelectorAll('.ar').forEach((b,k)=>b.onclick=()=>go(n()+(k?1:-1)));
-g.querySelectorAll('.fig').forEach(b=>b.onclick=()=>{const m=b.children;if(m.length>1)b.dataset.p=((+b.dataset.p||0)+1)%3;b.classList.remove('hop');b.offsetWidth;b.classList.add('hop')})})</script>"""
+g.querySelectorAll('.fig').forEach(b=>b.onclick=()=>{const m=b.children;if(m.length>1)b.dataset.p=((+b.dataset.p||0)+1)%3;b.classList.remove('hop');b.offsetWidth;b.classList.add('hop')})});
+{const v=[...document.querySelectorAll('video')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!calm&&'IntersectionObserver'in window){const o=new IntersectionObserver(l=>l.forEach(e=>{const m=e.target;if(e.isIntersecting)m.play().catch(()=>{});else m.pause()}),{threshold:.35});v.forEach(m=>o.observe(m))}v.forEach(m=>m.onclick=()=>m.paused?m.play():m.pause())}
+document.querySelectorAll('.row').forEach(r=>{let x=null,s=0,d=0;r.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){x=e.clientX;s=r.scrollLeft;d=1}});addEventListener('pointermove',e=>{if(d){r.style.scrollSnapType='none';r.scrollLeft=s-(e.clientX-x)}});addEventListener('pointerup',()=>{if(d){d=0;r.style.scrollSnapType=''}});r.addEventListener('dragstart',e=>e.preventDefault())})</script>"""
+
+def film(o, l, n, alt):
+	"""A silent looping clip with its first picture; nothing at all until the file is there."""
+	f = next((x for x in ("%s_%s" % (n, l), n) if os.path.exists(o("film", x + ".mp4"))), "")
+	return '<div class="film"><video src="film/%s.mp4" poster="film/%s.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="%s"></video></div>' % (f, f, alt) if f else ""
 
 def pages(t, l, head, foot, o):
 	w = T[l]
-	b = head(t, l, "WIZZZRD – Hoshibit", w["desc"], w["page"], w["pageo"], "wizzzrd-share")
-	b += '<main><div class="hero tall">%s<div class="in"><h1 class="logo wz" aria-label="WIZZZRD"><img src="img/wizzzrd-logo.webp" alt=""></h1><p>%s</p></div><div class="go">%s</div></div>\n' % (ART % (w["keyalt"], ' fetchpriority="high"'), w["tag"], '<a class="soon" href="wizzzrd-demo/?%s">%s</a><span>%s</span>' % (l, w["demo"], w["full"]) if os.path.exists(o("wizzzrd-demo", "index.html")) else '<span class="soon">%s</span>' % t["soon"])
-	b += '<section class="game" id="game"><div class="in"><div class="lead"><h2>%s</h2><div>%s</div></div><div class="shots">%s</div></div></section>\n' % (
-		w["h"], "".join("<p>%s</p>" % s for s in w["p"]), "".join('<img src="img/wizzzrd-shot%s-%s.webp" width="720" height="1280" loading="lazy" alt="%s">' % (s, l, a) for s, a in zip(SHOTS, w["alt"]) if os.path.exists(o("img", "wizzzrd-shot%s-%s.webp" % (s, l)))))
-	b += gallery(w, w["mages"], MAGES[l]) + gallery(w, w["mon"], MONSTERS[l], "mon")
-	b += '<section class="us"><div class="in"><div><h2>%s</h2><p>%s</p><p class="mail"><a href="mailto:%s">%s</a></p></div></div></section></main>\n' % (t["ct"], t["rep"], MAIL, MAIL)
+	css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wizzzrd.css"), encoding="utf-8").read()
+	b = head(t, l, "WIZZZRD – Hoshibit", w["desc"], w["page"], w["pageo"], "wizzzrd-share").replace("</head><body>", "<style>%s</style></head><body class=\"wzp\">" % css)
+	demo = os.path.exists(o("wizzzrd-demo", "index.html"))
+	go = '<div class="go">%s</div>' % ('<a class="plate" href="wizzzrd-demo/?%s">%s</a><span>%s</span>' % (l, w["demo"], w["full"]) if demo else '<b class="plate">%s</b>' % t["soon"])
+	b += '<main><div class="top">%s<i class="sparks"></i><h1 aria-label="WIZZZRD"><img src="img/wizzzrd-logo.webp" alt=""></h1>%s<p>%s</p></div>\n' % (ART % (w["keyalt"], ' fetchpriority="high"'), go, w["tag"])
+	b += '<section class="how"><div class="in">%s</div></section>\n' % "".join('<article>%s<div><h2>%s</h2><p>%s</p></div></article>' % (film(o, l, n, h), h, p) for n, h, p in w["how"])
+	b += '<section class="els"><div class="in"><h2>%s</h2><div>%s</div></div></section>\n' % (w["el"], "".join('<figure><img src="img/wizzzrd-el%d.webp" alt="" loading="lazy"><figcaption>%s</figcaption></figure>' % (i, n) for i, n in enumerate(w["els"])))
+	shots = "".join('<img src="img/wizzzrd-shot%s-%s.webp" width="720" height="1280" loading="lazy" alt="%s">' % (n, l, a) for n, a in zip(SHOTS, w["alt"]) if os.path.exists(o("img", "wizzzrd-shot%s-%s.webp" % (n, l))))
+	b += '<section class="look"><h2>%s</h2><div class="row">%s</div></section>\n' % (w["shots"], shots) if shots else ""
+	b += gallery(w, w["mages"], MAGES[l])
+	lands = "".join('<figure><img src="img/wizzzrd-land-%s.webp" width="660" height="880" loading="lazy" alt=""><figcaption>%s</figcaption></figure>' % (n, a) for n, a in zip(LANDS, w["landn"]) if os.path.exists(o("img", "wizzzrd-land-%s.webp" % n)))
+	b += '<section class="lands"><h2>%s</h2><div class="row">%s</div></section>\n' % (w["lands"], lands) if lands else ""
+	b += gallery(w, w["mon"], MONSTERS[l], "mon")
+	b += '<section class="exam"><div class="in"><div><div class="desk"><img src="img/wizzzrd-committee.webp" width="1180" height="697" loading="lazy" alt=""><h2>%s</h2></div><p>%s</p></div>%s</div></section>\n' % (w["exam"], w["examp"], film(o, l, "boss", w["exam"]))
+	b += '<section class="end"><h2>%s</h2>%s<p><a href="mailto:%s">%s</a></p></section></main>\n' % (w["end"], go, MAIL, MAIL)
 	open(o(w["page"]), "w", encoding="utf-8", newline="\n").write(b + JS + foot(t, True, w["priv"]))
 	out, li = [], False
 	for k, s in POLICY[l]:
