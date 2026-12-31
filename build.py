@@ -17,6 +17,7 @@ PRE = "--preview" in sys.argv
 MOCK = sys.argv[sys.argv.index("--mock") + 1] if "--mock" in sys.argv else ""
 OUT = MOCK or os.path.join(ROOT, "docs")
 MAIL = "contact@hoshibit.com"
+DEMO = "monsters-vs-towers-demo/" # (docs/ keeps it: the game's tools/build_web.py --demo, copied there by hand)
 sys.path.insert(0, os.path.join(GAME, "tools"))
 sys.argv = sys.argv[:1]
 import make_policy as MP
@@ -148,7 +149,7 @@ mark{background:var(--gold);color:#2a1500;border-radius:4px;padding:1px 6px}
 .card picture{position:absolute;inset:0 0 11%}.card picture img{position:absolute;inset:0;width:100%;height:100%}.card .soon{margin-top:auto}.card picture img{object-fit:cover;object-position:50% 100%}.card>:not(picture){position:relative}
 .card .logo img:nth-child(1){width:min(60%,350px)}.card .logo{width:100%}.card .logo img:nth-child(2){width:min(12%,71px)}.card .logo img:nth-child(3){width:min(45%,265px)}
 .card p{margin:12px 0 0;font:400 clamp(18px,2.2vw,24px)/1.2 Lucky,Impact,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #170a35,0 0 18px #170a35}
-.card:hover .soon{background:#ffe88a}
+.card:hover .soon,a.soon:hover{background:#ffe88a}a.play{font-size:24px;padding:15px 28px 12px;text-decoration:none}.later{display:inline-block;margin-top:12px;font:400 17px/1.1 Lucky,Impact,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #170a35,0 0 12px #170a35}
 @media(max-width:760px){.hero picture::after,.card picture:not(.plain)::after{content:"";position:absolute;inset:0 0 45%;background:linear-gradient(#170a35f2 45%,#170a3500)}.list{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;gap:14px;scrollbar-width:none}.list::-webkit-scrollbar{display:none}.card{flex:none;width:calc(100vw - 58px);max-width:430px;scroll-snap-align:center}
 .dots{display:flex;justify-content:center;gap:10px;margin-top:-8px}.dots i{width:10px;height:10px;border-radius:9px;background:#6a4fb0;transition:.2s}.dots i.on{width:26px;background:var(--gold)}
 .stage .ar{display:none}.hero.tall picture{height:min(100svh - 92px,177.6vw);min-height:0;overflow:hidden}.hero.tall picture img{width:auto;left:50%;right:auto;height:100%;max-width:none;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}.hero.tall picture::after{display:none}
@@ -161,7 +162,7 @@ open(o("style.css"), "w", encoding="utf-8", newline="\n").write(CSS)
 T = {
 "pl": dict(q="", home="pl.html", other="index.html?en", page="monsters-vs-towers-pl.html", pageo="monsters-vs-towers.html?en", oname="English", olang="en", priv="monsters-vs-towers-privacy-pl.html", privo="monsters-vs-towers-privacy.html?en",
 	title="Hoshibit – studio gier", desc="Studio Hoshibit tworzy gry z humorem i charakterem.", nav=("Gry", "Kontakt"), games="Gry", see="Zobacz grę", studio="Studio tworzy gry z humorem i charakterem.", gdesc="Monsters vs Towers: grasz potworami i burzysz mur zamku przed świtem. 78 potworów, 67 zamków.",
-	tag="Tym razem grasz potworami!", soon="Wkrótce", h="Zburz mur zamku przed świtem",
+	tag="Tym razem grasz potworami!", soon="Wkrótce", play="Zagraj w demo", full="Pełna gra wkrótce", h="Zburz mur zamku przed świtem",
 	p=("Baron Baszta trzyma smoka w klatce. Po drodze do niej stoi 67 zamków pełnych wież. Ty masz trolle, szkielety, duchy i jednego bardzo okrągłego gluta.",
 		"Wybierz armię, wyślij ją na drogę i pomagaj jej akcjami. Walka trwa najwyżej 4 minuty."),
 	alt=("Armia potworów idzie na zimowy zamek", "Smok pali wieże", "Kolekcja potworów", "Mapa krain i zamków"), army="78 potworów do zebrania",
@@ -169,7 +170,7 @@ T = {
 	ct="Kontakt", help="Pomoc", rep="Wszelkie uwagi:", policy="Polityka prywatności", keyalt="Potwory szturmują zamek"),
 "en": dict(q="?en", home="index.html", other="pl.html", page="monsters-vs-towers.html", pageo="monsters-vs-towers-pl.html", oname="Polski", olang="pl", priv="monsters-vs-towers-privacy.html", privo="monsters-vs-towers-privacy-pl.html",
 	title="Hoshibit – game studio", desc="Hoshibit is a studio that makes games with humour and character.", nav=("Games", "Contact"), games="Games", see="See the game", studio="A studio that makes games with humour and character.", gdesc="Monsters vs Towers: you play the monsters and smash the castle wall before dawn. 78 monsters, 67 castles.",
-	tag="This time you are the monsters!", soon="Coming soon", h="Smash the castle wall before dawn",
+	tag="This time you are the monsters!", soon="Coming soon", play="Play the demo", full="Full game coming soon", h="Smash the castle wall before dawn",
 	p=("Baron Bastion keeps a dragon in a cage. Between you and the cage stand 67 castles full of towers. You have trolls, skeletons, ghosts and one very round blob.",
 		"Pick your army, send it down the road and help it with actions. A fight takes 4 minutes at most."),
 	alt=("An army of monsters marches on a winter castle", "A dragon burns the towers", "The monster collection", "The map of lands and castles"), army="78 monsters to collect",
@@ -213,7 +214,7 @@ for i, l in enumerate(("pl", "en")):
 	open(o(t["home"]), "w", encoding="utf-8", newline="\n").write(b + DOTS + foot(t, False))
 	b = head(t, l, "Monsters vs Towers – Hoshibit", t["gdesc"], t["page"], t["pageo"])
 	b += ('<main><div class="hero"><picture><source media="(max-width:760px)" srcset="img/key-tall.webp"><img src="img/key.webp" alt="%s" fetchpriority="high"></picture><div class="in">'
-		'<h1 class="logo" aria-label="Monsters vs Towers"><img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt=""></h1><p>%s</p><span class="soon">%s</span></div></div>\n') % (t["keyalt"], t["tag"], t["soon"])
+		'<h1 class="logo" aria-label="Monsters vs Towers"><img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt=""></h1><p>%s</p><a class="soon play" href="%s">%s</a><br><span class="later">%s</span></div></div>\n') % (t["keyalt"], t["tag"], DEMO, t["play"], t["full"])
 	b += '<section class="game" id="game"><div class="in"><div class="lead"><h2>%s</h2><div>%s</div></div><div class="shots">%s</div></div></section>\n' % (
 		t["h"], "".join("<p>%s</p>" % s for s in t["p"]), "".join('<img src="img/%s-%s.webp" width="640" height="1138" loading="lazy" alt="%s">' % (s, l, a) for s, a in zip(SHOTS, t["alt"])))
 	b += '<section class="army"><div class="in"><h2>%s</h2><div>%s</div></div></section>\n' % (t["army"], "".join('<img src="img/%s.png" alt="">' % m for m in have))
