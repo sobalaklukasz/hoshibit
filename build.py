@@ -41,8 +41,11 @@ def pic(src, name, w, q=82):
 	if im.width > w:
 		im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 	im.save(o("img", name), "WEBP", quality=q, method=6)
-pic(g("art_src", "gen", "release", "key_b.png"), "key.webp", 1920)
-pic(g("art_src", "gen", "release", "key_tall.png"), "key-tall.webp", 1000)
+pic(g("art_src", "gen", "release", "charge_left.png"), "key.webp", 1920)
+pic(g("art_src", "gen", "release", "charge_tall.png"), "key-tall.webp", 1000, 86)
+im = Image.open(g("art_src", "gen", "release", "charge_tall.png")).convert("RGB") # (the game's page on a phone: more night sky at the top for the bigger name)
+sky = Image.new("RGB", (im.width, im.height + 150)); sky.paste(im.crop((0, 0, im.width, 150)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0)); sky.paste(im, (0, 150))
+sky.save(o("img", "key-page.webp"), "WEBP", quality=86, method=6)
 SHOTS = ("1_crowd38", "3_act_smok", "4_coll", "6_map")
 for l in ("pl", "en"):
 	for s in SHOTS:
@@ -108,7 +111,7 @@ header a:not(.brand){color:#fff;text-decoration:none;font-weight:600;display:fle
 .hero .in{position:relative;z-index:1;width:100%;padding-top:clamp(82px,11svh,112px);text-align:center}
 .logo{display:grid;justify-items:center;gap:4px;margin:0 auto}
 .logo img{image-rendering:pixelated;height:auto}
-.logo img:nth-child(1){width:min(74vw,430px)}.logo img:nth-child(2){width:min(15vw,88px)}.logo img:nth-child(3){width:min(56vw,326px)}
+.logo img:nth-child(1){width:min(86vw,500px)}.logo img:nth-child(2){width:min(17.4vw,101px)}.logo img:nth-child(3){width:min(65vw,378px)}
 .hero p{margin:16px auto 0;font:400 clamp(20px,2.6vw,28px)/1.2 Lucky,Impact,sans-serif;text-shadow:0 3px 0 #170a35,0 0 18px #170a35;max-width:22em;text-wrap:balance;text-transform:uppercase}
 .wz.logo img,.card .wz img{width:min(82%,520px)!important;image-rendering:auto}.hero .wz img{width:min(78vw,520px,58svh)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
 .gal{background:#1b0e3d;padding-block:clamp(40px,6vw,72px)}.gal.mon{background:var(--deep)}.gal h2{text-align:center}.gal .hint{text-align:center;color:var(--soft);margin:10px 0 0}
@@ -122,6 +125,10 @@ header a:not(.brand){color:#fff;text-decoration:none;font-weight:600;display:fle
 .all{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,12px);max-width:900px;margin:22px auto 0}.mon .all button{transform:scale(.8)}.mon .all button.on{transform:scale(1.05)}.mon .all{grid-template-columns:repeat(6,minmax(0,1fr));max-width:720px}.all button{aspect-ratio:1/1;opacity:.72;transform:scale(1.06);transition:.18s}.all button.on,.all button:hover{opacity:1}.all button.on{transform:scale(1.34);position:relative;z-index:1}.all img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .hero.tall{flex-direction:column;min-height:0;display:flex}.hero.tall picture{position:relative;inset:auto;height:min(100svh - 92px,66.7vw);min-height:560px;display:block}.hero.tall::after{display:none}.hero.tall .in{position:absolute;inset:0 0 auto;padding-top:clamp(56px,7svh,72px)}.hero.tall .in p{margin-top:6px}
 @media(min-width:761px){.hero.tall .in p{display:none}.hero.tall .wz img{width:min(34vw,38svh,440px)!important}.hero.tall .in{padding-top:26px}}
+.mvt{position:relative;background:var(--deep)}.card .low{position:absolute!important;inset:auto 0 12.4%;margin:0 auto!important;max-width:none!important}
+@media(min-width:761px){.mvt{padding-top:62px}.mvt .hero.tall picture{height:min(100svh - 62px,56.2vw);min-height:0}.mvt .hero.tall .in{padding:0;width:38vw;left:3vw;right:auto;top:15%}.mvt .logo img:nth-child(1){width:38vw}.mvt .logo img:nth-child(2){width:7.7vw}.mvt .logo img:nth-child(3){width:28.7vw}
+.mvt .go.go{position:absolute;left:3vw;width:38vw;top:calc(15% + 21vw + 40px);background:none;padding:0;flex-direction:column;gap:14px}.mvt .go .tag{order:-1;color:#fff}}
+.mvt .go .tag{font:400 clamp(18px,2vw,28px)/1.2 Lucky,Impact,sans-serif;text-transform:uppercase;color:#fff}
 .go{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:center;padding:14px 20px 20px;background:var(--deep)}.go .soon{margin:0;font-size:22px;padding:15px 28px 12px;text-decoration:none}.go span:not(.soon){color:var(--soft);font-weight:600}
 .soon{text-transform:uppercase;display:inline-block;margin-top:14px;padding:11px 20px 9px;border-radius:12px;background:var(--gold);color:#2a1500;font:400 19px/1.1 Lucky,Impact,sans-serif;box-shadow:0 5px 0 #b5790a}
 section{padding-block:clamp(44px,7vw,88px)}
@@ -147,12 +154,13 @@ mark{background:var(--gold);color:#2a1500;border-radius:4px;padding:1px 6px}
 .list .card p{max-width:15em;text-wrap:balance}
 .card{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,430px);aspect-ratio:9/18;padding:18px 16px 26px;border-radius:26px;overflow:hidden;color:#fff;text-decoration:none;text-align:center;background:var(--deep)}
 .card picture{position:absolute;inset:0 0 11%}.card picture img{position:absolute;inset:0;width:100%;height:100%}.card .soon{margin-top:auto}.card picture img{object-fit:cover;object-position:50% 100%}.card>:not(picture){position:relative}
-.card .logo img:nth-child(1){width:min(60%,350px)}.card .logo{width:100%}.card .logo img:nth-child(2){width:min(12%,71px)}.card .logo img:nth-child(3){width:min(45%,265px)}
+.card .logo img:nth-child(1){width:88%}.card .logo{width:100%}.card .logo img:nth-child(2){width:17.8%}.card .logo img:nth-child(3){width:66.5%}
 .card p{margin:12px 0 0;font:400 clamp(18px,2.2vw,24px)/1.2 Lucky,Impact,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #170a35,0 0 18px #170a35}
 .card:hover .soon,a.soon:hover{background:#ffe88a}a.play{font-size:24px;padding:15px 28px 12px;text-decoration:none}.later{display:inline-block;margin-top:12px;font:400 17px/1.1 Lucky,Impact,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #170a35,0 0 12px #170a35}
 @media(max-width:760px){.hero picture::after,.card picture:not(.plain)::after{content:"";position:absolute;inset:0 0 45%;background:linear-gradient(#170a35f2 45%,#170a3500)}.list{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;gap:14px;scrollbar-width:none}.list::-webkit-scrollbar{display:none}.card{flex:none;width:calc(100vw - 58px);max-width:430px;scroll-snap-align:center}
 .dots{display:flex;justify-content:center;gap:10px;margin-top:-8px}.dots i{width:10px;height:10px;border-radius:9px;background:#6a4fb0;transition:.2s}.dots i.on{width:26px;background:var(--gold)}
 .stage .ar{display:none}.hero.tall picture{height:min(100svh - 92px,177.6vw);min-height:0;overflow:hidden}.hero.tall picture img{width:auto;left:50%;right:auto;height:100%;max-width:none;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}.hero.tall picture::after{display:none}
+.mvt .hero.tall .in{padding-top:62px}.mvt .hero.tall picture{background:linear-gradient(#24124f,#2e1577 14%,#5c36ad 45%,#8d5f9c 72%,#7a4a5a 86%,#24124f)}.mvt .logo img:nth-child(1){width:min(80vw,40svh)}.mvt .logo img:nth-child(2){width:min(16.2vw,8.1svh)}.mvt .logo img:nth-child(3){width:min(60.5vw,30.2svh)}
 .lead,.us .in{grid-template-columns:minmax(0,1fr)}.hero:not(.tall){min-height:min(92svh,760px)}
 .shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px}.shots img{flex:none;width:min(66vw,270px);scroll-snap-align:center}
 .army img:nth-child(n+7){display:none}header .in{gap:4px 16px}.small{width:114px;height:auto}}
@@ -167,7 +175,7 @@ T = {
 		"Wybierz armię, wyślij ją na drogę i pomagaj jej akcjami. Walka trwa najwyżej 4 minuty."),
 	alt=("Armia potworów idzie na zimowy zamek", "Smok pali wieże", "Kolekcja potworów", "Mapa krain i zamków"), army="78 potworów do zebrania",
 	about="O studiu", usp="Hoshibit to niezależne studio gier z Polski.",
-	ct="Kontakt", help="Pomoc", rep="Wszelkie uwagi:", policy="Polityka prywatności", keyalt="Potwory szturmują zamek"),
+	ct="Kontakt", help="Pomoc", rep="Wszelkie uwagi:", policy="Polityka prywatności", keyalt="Banda potworów w biegu"),
 "en": dict(q="?en", home="index.html", other="pl.html", page="monsters-vs-towers.html", pageo="monsters-vs-towers-pl.html", oname="Polski", olang="pl", priv="monsters-vs-towers-privacy.html", privo="monsters-vs-towers-privacy-pl.html",
 	title="Hoshibit – game studio", desc="Hoshibit is a studio that makes games with humour and character.", nav=("Games", "Contact"), games="Games", see="See the game", studio="A studio that makes games with humour and character.", gdesc="Monsters vs Towers: you play the monsters and smash the castle wall before dawn. 78 monsters, 67 castles.",
 	tag="This time you are the monsters!", soon="Coming soon", play="Play the demo", full="Full game coming soon", h="Smash the castle wall before dawn",
@@ -175,7 +183,7 @@ T = {
 		"Pick your army, send it down the road and help it with actions. A fight takes 4 minutes at most."),
 	alt=("An army of monsters marches on a winter castle", "A dragon burns the towers", "The monster collection", "The map of lands and castles"), army="78 monsters to collect",
 	about="About the studio", usp="Hoshibit is an independent game studio from Poland.",
-	ct="Contact", help="Help", rep="Any comments:", policy="Privacy policy", keyalt="Monsters storm a castle"),
+	ct="Contact", help="Help", rep="Any comments:", policy="Privacy policy", keyalt="A gang of monsters on the run"),
 }
 
 def head(t, l, title, desc, me, them, share="share"):
@@ -191,7 +199,7 @@ def foot(t, game=True, priv=""):
 	return '<footer><div class="in"><span>© 2026 Hoshibit</span>%s<a href="mailto:%s">%s</a></div></footer></body></html>\n' % ('<a href="%s">%s</a>' % ((priv or t["priv"]) + t["q"], t["policy"]) if game else "", MAIL, MAIL)
 
 LOGO = '<img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt="">'
-ART = '<picture><img src="img/key-tall.webp" alt="%s"></picture>'
+ART = '<picture class="plain"><img src="img/key-tall.webp" alt="%s"></picture>'
 DOTS = "<script>{const l=document.querySelector('.list'),d=[...document.querySelectorAll('.dots i')],f=()=>{const n=Math.round(l.scrollLeft/(l.scrollWidth-l.clientWidth||1)*(d.length-1));d.forEach((e,i)=>e.classList.toggle('on',i===n))};l.addEventListener('scroll',f,{passive:true});f()}</script>"
 # the games on the studio's page, the newest first: (name, page, picture, logo, one line, the badge)
 def GAMES(t):
@@ -209,12 +217,12 @@ for i, l in enumerate(("pl", "en")):
 	faq = "".join("<details><summary>%s</summary><p>%s</p></details>" % (rich(m.group(1)), rich(m.group(2))) for m in (re.match(r"\*\*(.+?)\*\*\s*(.+)", s) for k, s in bl if k == "li"))
 	b = head(t, l, t["title"], t["desc"], t["home"], t["other"])
 	b += '<main><div class="studio"><div class="in"><h1>%s</h1><p>%s</p></div></div>\n<section class="games" id="games"><div class="in"><h2 style="margin:0">%s</h2><div class="list n%d">%s</div><div class="dots">%s</div></div></section>\n' % (BIG, t["studio"], t["games"], len(GAMES(t)), "".join(
-		'<a class="card" href="%s" aria-label="%s">%s<span class="logo">%s</span><p>%s</p><span class="soon">%s</span></a>' % (p, n, a, lg, line, bd) for n, p, a, lg, line, bd in GAMES(t)), "<i></i>" * len(GAMES(t)))
+		'<a class="card" href="%s" aria-label="%s">%s<span class="logo">%s</span><p%s>%s</p><span class="soon">%s</span></a>' % (p, n, a, lg, ' class="low"' if lg is LOGO else "", line, bd) for n, p, a, lg, line, bd in GAMES(t)), "<i></i>" * len(GAMES(t)))
 	b += '<section class="us" id="contact" style="background:var(--night);padding-top:0"><div class="in"><div><h2>%s</h2><p>%s</p></div><div><h2>%s</h2><p>%s</p><p class="mail"><a href="mailto:%s">%s</a></p></div></div></section></main>\n' % (t["about"], t["usp"], t["ct"], t["rep"], MAIL, MAIL)
 	open(o(t["home"]), "w", encoding="utf-8", newline="\n").write(b + DOTS + foot(t, False))
 	b = head(t, l, "Monsters vs Towers – Hoshibit", t["gdesc"], t["page"], t["pageo"])
-	b += ('<main><div class="hero"><picture><source media="(max-width:760px)" srcset="img/key-tall.webp"><img src="img/key.webp" alt="%s" fetchpriority="high"></picture><div class="in">'
-		'<h1 class="logo" aria-label="Monsters vs Towers"><img src="img/logo-monsters.png" alt=""><img src="img/logo-vs.png" alt=""><img src="img/logo-towers.png" alt=""></h1><p>%s</p><a class="soon play" href="%s">%s</a><br><span class="later">%s</span></div></div>\n') % (t["keyalt"], t["tag"], DEMO, t["play"], t["full"])
+	b += ('<main><div class="mvt"><div class="hero tall"><picture><source media="(max-width:760px)" srcset="img/key-page.webp"><img src="img/key.webp" alt="%s" fetchpriority="high"></picture><div class="in">'
+		'<h1 class="logo" aria-label="Monsters vs Towers">%s</h1></div></div><div class="go"><a class="soon play" href="%s">%s</a><span class="tag">%s</span><span>%s</span></div></div>\n') % (t["keyalt"], LOGO, DEMO, t["play"], t["tag"], t["full"])
 	b += '<section class="game" id="game"><div class="in"><div class="lead"><h2>%s</h2><div>%s</div></div><div class="shots">%s</div></div></section>\n' % (
 		t["h"], "".join("<p>%s</p>" % s for s in t["p"]), "".join('<img src="img/%s-%s.webp" width="640" height="1138" loading="lazy" alt="%s">' % (s, l, a) for s, a in zip(SHOTS, t["alt"])))
 	b += '<section class="army"><div class="in"><h2>%s</h2><div>%s</div></div></section>\n' % (t["army"], "".join('<img src="img/%s.png" alt="">' % m for m in have))
