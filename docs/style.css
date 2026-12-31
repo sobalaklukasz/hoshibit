@@ -51,7 +51,7 @@ mark{background:var(--gold);color:#2a1500;border-radius:4px;padding:1px 6px}
 .studio{padding:clamp(120px,17vw,190px) 0 clamp(40px,6vw,72px);background:var(--deep) radial-gradient(#ffffff59 1px,#0000 1.5px) 0 0/83px 71px;text-align:center}
 .studio h1{display:flex;justify-content:center;align-items:center;gap:.28em;font:600 clamp(50px,11vw,124px)/1 Pix,monospace;text-transform:none}
 .studio p{font-size:clamp(19px,2.4vw,24px);color:var(--soft);margin:20px auto 0;max-width:27em;text-wrap:balance}
-.games{padding-top:0;background:linear-gradient(var(--deep),var(--night))}.games h2{margin-bottom:22px}.games .in{display:grid;gap:26px}
+.games{padding-top:0;background:linear-gradient(var(--deep),var(--night))}.games h2{margin-bottom:22px;text-align:center}.games .in{display:grid;gap:26px}
 .list{display:flex;justify-content:center;gap:26px}
 .dots{display:none}
 .list .card p{max-width:15em;text-wrap:balance}

@@ -1,0 +1,1 @@
+Demo WIZZZRD. Zrobione przez figurki/robocze/demo.py, nic tu nie zmieniać ręcznie.
