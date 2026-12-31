@@ -1193,4 +1193,4 @@ function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) /
 const poLadowaniu = ladowanie();
 const czcionki = document.fonts && document.fonts.load ? Promise.race([Promise.all(['600', '700', '800'].map(w => document.fonts.load(w + ' 18px Texturina', 'Podróż ąęłż'))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]) : 0; // bez czcionki gra też ruszy
 laduj().then(() => rozpakuj(MENU)).then(() => czcionki).then(() => { robCien(); rozmiar(); zaznacz(); podrozStart(); dociagnij().catch(() => {}); if (Q.has('pokoj')) dociagnij().then(() => graj(start)); else { wybor(); pokazStart(); } requestAnimationFrame(petla); return poLadowaniu; }).then(koniecLadowania).then(() => { Logi.start(); magazyn(); })
-  .catch(e => { console.error(e); figStraz.nie(); }); // napis i guzik: strażnik w index.html
+  .catch(e => { console.error(e); figStraz.nie(e); }); // napis i guzik: strażnik w index.html
