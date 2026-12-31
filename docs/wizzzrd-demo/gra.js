@@ -452,7 +452,7 @@ function wrog(n, x, y, op, zZiemi) { // zZiemi: wstaje z gruzu albo z kości, wi
 function fala(p) {
   if (!p.fala && S.klatwa) { p.klatwa = S.klatwa; S.klatwa = 0; dzw('klatwa'); }
   if (PDR && PDR.egz) Egz.fala(p); const l = p.fale[p.fala++], s = srodek(p), nB = l.filter(n => M[n]?.boss).length; if (PDR && !PDR.kr && !PDR.egz && !PDR.okno && p.nr === 1 && p.fala === 1 && !PDR.por) napis(S.mag, ['Różdżki strzelają same.', 'Ty uciekaj!'], 3.6);
-  if (PDR && !PDR.okno && !PDR.egz && !PDR.nk && p.fala === 1 && !PDR.por) { if (PDR.kr === 2 && p.nr === 1) napis(S.mag, ['Uważaj na czerwone pola.', 'Teraz zabierają 2 życia.'], 3.6); if (PDR.kr === 3 && p.nr === 2) napis(S.mag, ['Widma widać z bliska', 'albo w świetle.'], 3.6); }
+  if (PDR && !PDR.okno && !PDR.egz && !PDR.nk && p.fala === 1 && !PDR.por) { if (PDR.kr === 2 && p.nr === 1) napis(S.mag, ['Uważaj na czerwone pola.', 'Zabierają najwięcej życia.'], 3.6); if (PDR.kr === 3 && p.nr === 2) napis(S.mag, ['Widma widać z bliska', 'albo w świetle.'], 3.6); }
   if (PDR && PDR.egz && PDR.egz.f > 1 && p.fala === 1 && !p.boss && !store.get('fig_pola')) { store.set('fig_pola', '1'); napis(S.mag, ['Uważaj na czerwone pola.', 'Teraz bardziej bolą.'], 3.6); } // od trzeciego biomu Egzaminu; mówi to raz
   if (PDR && PDR.egz && nB && p.fala > 1) { S.mag.nietyk = max(S.mag.nietyk, 1.5); Duo.ev('ni', 1.5); } // chwila oddechu przed następnymi bossami
   l.forEach((n, j) => { // we dwóch: co drugi wróg wychodzi przy drugim magu
@@ -483,9 +483,11 @@ function ozlocona(i) { // złoty odlew figurki: zmienia się sam kolor, cienie i
   const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'color'; k.fillStyle = '#e8a01c'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffd873'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c;
 }
 function zamien(w) { // monety wypadają dopiero, gdy figurka zniknie
-  w.st = 2; w.a = 0; w.zam = []; const mon0 = w.m.mon * (w.mnM || (w.zl || w.du ? 3 : 1)) * (S.mapa[S.nr]?.monM ?? 1), mon = floor(mon0) + (random() < mon0 % 1), /* w egzaminie arena daje podobnie dużo bez względu na to, ilu jest wrogów */ st = mon < 7 ? 1 : 3; for (let q = mon; q > 0; q -= st) w.zam.push(min(st, q)); /* silniejszy potwór to więcej monet na ziemi; dopiero duże wypłaty lecą w stosikach po trzy */ dzw('rozpad', .7 * min(1.5, w.waga ** .5)); if (w.m.boss) trzes = max(trzes, 5);
+  w.st = 2; w.a = 0; w.zam = []; const mon0 = w.m.mon * (w.mnM || (w.zl || w.du ? 3 : 1)) * (S.mapa[S.nr]?.monM ?? 1), mon = floor(mon0) + (random() < mon0 % 1), /* w egzaminie arena daje podobnie dużo bez względu na to, ilu jest wrogów */ st = mon < 7 ? 1 : 3; for (let q = mon; q > 0; q -= st) w.zam.push(min(st, q)); if (nowaKasa()) { let b = S.bylo[kluczM(S.mapa[S.nr])]; while (b > 0 && w.zam.length) { const q = min(b, w.zam[0]); b -= q; w.zam[0] -= q; if (!w.zam[0]) w.zam.shift(); } S.bylo[kluczM(S.mapa[S.nr])] = b; } /* silniejszy potwór to więcej monet na ziemi; dopiero duże wypłaty lecą w stosikach po trzy */ dzw('rozpad', .7 * min(1.5, w.waga ** .5)); if (w.m.boss) trzes = max(trzes, 5);
 }
-function krokZamiany(w) { if (w.wydal || w.pada < czasZamiany(w)) return; w.wydal = 1; w.zam.forEach((ile, i) => S.monety.push({ ile, x: w.x, y: w.y, vx: i ? los(-85, 85) : 0, vy: i ? los(-40, 40) : 0, z: 0, vz: i ? los(90, 170) : 60, t: 0 })); }
+const nowaKasa = () => { if (!PDR || PDR.egz || PDR.nk || PDR.dal || PDR.okno) return 0; const k = kluczM(S.mapa[S.nr]); (S.bylo ||= {})[k] ??= (PDR.zeb || {})[k] || 0; return 1; }; // w Przygodzie arena daje swoje monety tylko raz: gdy gra się ją jeszcze raz po porażce, pierwsi pokonani nie dają tylu, ile gracz już tam zebrał (PDR.zeb)
+const zebrane = (q, n = q.ile) => { if (q.zeb && PDR) (PDR.zeb ||= {})[q.zeb] = (PDR.zeb[q.zeb] || 0) + n; };
+function krokZamiany(w) { if (w.wydal || w.pada < czasZamiany(w)) return; w.wydal = 1; w.zam.forEach((ile, i) => S.monety.push({ ile, zeb: nowaKasa() ? kluczM(S.mapa[S.nr]) : 0, x: w.x, y: w.y, vx: i ? los(-85, 85) : 0, vy: i ? los(-40, 40) : 0, z: 0, vz: i ? los(90, 170) : 60, t: 0 })); }
 function rysZamiane(w) {
   const p = w.pada / czasZamiany(w); if (p >= 1) return; const [bx, by] = FIG[w.k], n = V[(w.img || w.k) + '_p2'], q = malej(w), k = skala(w) * (1 - .72 * q), y = w.y - w.z * (1 - min(1, p / .3)), al = 1 - max(0, (p - .75) / .25), i = n.n, zl = n.g ??= ozlocona(i);
   for (const [o, a] of [[i, al], [zl, al * min(1, p / .3)]]) { g.globalAlpha = a; g.drawImage(o, w.x - bx * k, y - by * k, i.width * k, i.height * k); }
@@ -543,7 +545,7 @@ let przedmioty = [];
 const rytm = () => PDR ? [1, 1, 1.5, 2][rozdzki().filter(Boolean).length] : 1;
 const tempoR = k => W[k].co * (1 - min(60, rz('tempo')) / 100) * (PDR ? (kap().tempo || 1) * (czysta() ? .87 : 1) : 1);
 const skrotT = () => 1 - min(60, max(0, rz('tempo'))) / 100; // o tyle samo, co różdżki, skraca się ich wspólna przerwa (S.kolej); inaczej trzy szybkie różdżki czekają na siebie i klejnoty nic nie dają
-const ma = k => przedmioty.includes(k), pelnia = () => PDR && PDR.egz ? Egz.pelnia() : max(2, (PDR ? 8 : 6) + rz('zycie') + (PDR && kap().hp || 0)), czasTarczy = () => ma('klepsydra') ? 5.5 : 9;
+const ma = k => przedmioty.includes(k), pelnia = () => PDR && PDR.egz ? Egz.pelnia() : max(2, (PDR ? ZYC : 6) + rz('zycie') + (PDR && kap().hp || 0)), czasTarczy = () => ma('klepsydra') ? 5.5 : 9;
 const T = {
   kaczka:    { nazwa: 'Kaczka',      plus: 'czar przeskakuje na drugiego wroga', cena: 26 },
   kula:      { nazwa: 'Mętna kula',  plus: 'czary +25%', minus: 'życie −1', cena: 28 },
@@ -589,9 +591,12 @@ function zetonTrafil(z, w) {
   z.odbity = .001; // po trafieniu pocisk od razu gaśnie, nic nie spada na ziemię
 }
 function kulka(w, kat, v = 135) { if (PDR) v *= tempoW(w) * (1 + egz('kulV') / 100); S.kulki.push({ kto: w, x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: 0, img: w.m.poc || 'po_' + (POC[w.k] || 'skala') }); }
-function boli(kier, kula, duzy) { // duzy: zapowiedziany czerwonym polem cios; od jaskini zabiera dwa życia
+/* Zasada autora (2026-12-31): „gracz powinien przetrwać max 2 ciosy od bossa 3 powinien zabić. Wyjątkiem mogą być strzały niech będzie 1 więcej pocisk. , od dużych potworów od ataków które mają indykatory tak samo. Od tych mniejszy co potworów 6 ciosów”.
+   Mag ma 12 żyć (ZYC), więc: boss i czerwone pole dużego potwora 4, ich pocisk, dotyk dużego i czerwone pole krainy 3, mały potwór i cała reszta 2. */
+const silaCiosu = (kula, duzy) => { const b = S.bije, boss = b && b.m && b.m.boss; return boss ? kula ? 3 : 4 : b && b.du ? duzy ? 4 : 3 : duzy && !(b && b.m) ? 3 : 2; };
+function boli(kier, kula, duzy) { // duzy: zapowiedziany czerwonym polem cios
   if (PDR && (PDR.okno || Zdobycz.trwa())) return; /* test okna ulepszeń; po wygranej arenie leżą już kości */
-  const m = S.mag; if (m.nietyk > 0 || m.nkSkok /* leci w powietrzu */ || m.pada || S.pokaz || (S.stopDo > S.t || Moce.poDisco() || Duo.stoi() || Duo.disco()) && !kula && !(S.bije && S.bije.k === 'drzewo')) return; if (PDR && !kula) kolceRz(S.bije); if (PDR && magChroniony(kula)) return; const ile = PDR && PDR.egz ? Egz.cios(duzy) : duzy && PDR && PDR.kr > 1 ? 2 : 1; m.hp = max(0, m.hp - ile); Logi.cios(ile, kula, duzy); m.nietyk = max(1.1, rz('niet')); m.blysk = .12; if (PDR) for (const w of S.wrogowie) if (w.pije && !w.pada && S.bije === w) { w.hp = min(w.max, w.hp + w.max * w.pije); iskierki(w, ['#d8323a', '#8e1420'], 12); } /* Hrabia leczy się krwią maga, ale tylko gdy sam go trafi */ bujnij(m, -kier * 16); trzes = 5 * ile; dzw('bol');
+  const m = S.mag; if (m.nietyk > 0 || m.nkSkok /* leci w powietrzu */ || m.pada || S.pokaz || (S.stopDo > S.t || Moce.poDisco() || Duo.stoi() || Duo.disco()) && !kula && !(S.bije && S.bije.k === 'drzewo')) return; if (PDR && !kula) kolceRz(S.bije); if (PDR && magChroniony(kula)) return; const ile = !PDR ? 1 : PDR.egz ? Egz.cios(silaCiosu(kula, duzy)) : silaCiosu(kula, duzy); m.hp = max(0, m.hp - ile); Logi.cios(ile, kula, duzy); m.nietyk = max(1.1, rz('niet')); m.blysk = .12; if (PDR) for (const w of S.wrogowie) if (w.pije && !w.pada && S.bije === w) { w.hp = min(w.max, w.hp + w.max * w.pije); iskierki(w, ['#d8323a', '#8e1420'], 12); } /* Hrabia leczy się krwią maga, ale tylko gdy sam go trafi */ bujnij(m, -kier * 16); trzes = PDR ? 2.5 * ile : 5; dzw('bol');
   if (m.hp <= 0 && PDR && ratujeRz()) { zapisz(); return zycie(); }
   if (m.hp <= 0) { S.zab = S.bije && S.bije.k; m.pada = .001; m.pk = kier; if (Duo.kladzie()) return; /* we dwóch mag leży i czeka na drugiego */ S.koniec = .001; S.napisy = []; /* dymek szopa nie zasłania leżącego maga */ $('ratunek').hidden = true; if (PDR && !S.wygrana) PDR.egz ? Egz.smierc() : Dalej.smierc(); } else if (PDR && PDR.egz) zapisz(); // odświeżenie strony nie oddaje życia, tak samo jak wyjście do menu
 }
@@ -744,7 +749,7 @@ function krok(dt) {
   for (const q of S.monety) {
     q.t += dt; if (q.t < .7) { const x = q.x + q.vx * dt, y = q.y + q.vy * dt; if (stoi(x, y)) { q.x = x; q.y = y; } } q.vz -= 520 * dt; q.z = max(0, q.z + q.vz * dt); if (!q.z) q.vz = abs(q.vz) > 50 ? -q.vz * .4 : 0;
     if (q.t > 1 && !q.spr) { q.spr = 1; const c = Nk.wolneObok(q.x, q.y); if (hypot(c.x - q.x, c.y - q.y) > 34) q.do = c; } if (q.do) { const u = 1 - exp(-6 * dt); q.x += (q.do.x - q.x) * u; q.y += (q.do.y - q.y) * u; } /* moneta, do której nie da się dojść, wytacza się na wolne miejsce */
-    if (q.t > .5 && (odl(q, m) < 46 || odl(q, S.szop) < 34) && !q.zab) { q.zab = 1; const mn = q.ile * max(-90, rz('mon')) / 100 + (S.monU || 0), ile = q.ile + floor(mn); S.ile += ile; S.zar = (S.zar || 0) + ile; S.monU = mn - floor(mn); dzw('moneta'); }
+    if (q.t > .5 && (odl(q, m) < 46 || odl(q, S.szop) < 34) && !q.zab) { q.zab = 1; zebrane(q); const mn = q.ile * max(-90, rz('mon')) / 100 + (S.monU || 0), ile = q.ile + floor(mn); S.ile += ile; S.zar = (S.zar || 0) + ile; S.monU = mn - floor(mn); dzw('moneta'); }
   }
   S.monety = S.monety.filter(q => !q.zab);
   ruszSzopa(dt, p); if (PDR) { krokPodrozy(dt, p); Zdobycz.krok(dt, p); }
@@ -769,7 +774,7 @@ function dalej(p) {
   Duo.koniecW(p); if (PDR && Zdobycz.czeka(p)) return; // najpierw mag bierze jedną kość (zdobycz.js)
   p.stan = 'gotowe';
   if (PDR) { // po walce wraca trochę życia, a przy ognisku i po królowej postęp się zapisuje
-    if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag; if (p.fale.length && m.hp < m.max && !kap().bezLecz && !egz('bezlecz')) { m.hp = min(m.max, m.hp + (p.pelne /* demo: przed bossem nie ma stołu */ ? m.max : PDR.egz ? (Kom.jest(PDR) ? Kom.LECZY : 1) + egz('leczA') : PDR.kr ? 2 : 3)); for (let i = 0; i < 9; i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
+    if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag; if (p.fale.length && m.hp < m.max && !kap().bezLecz && !egz('bezlecz')) { m.hp = min(m.max, m.hp + (p.pelne /* demo: przed bossem nie ma stołu */ ? m.max : PDR.egz ? (Kom.jest(PDR) ? Kom.LECZY : 2) + 2 * egz('leczA') : PDR.kr ? 3 : 5)); for (let i = 0; i < 9; i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
     if (KRAINA[p.nr + 1]?.zapis && !(PDR.egz && (p.ognisko || p.kupiec))) { /* w Egzaminie stół i kupiec zostają do początku pierwszej areny */ PDR.nr = p.nr + 1; PDR.por = 0; } zapisz();
   } if (S.nr + 1 >= S.mapa.length) { for (const q of S.monety) { const mn = q.ile * (100 + max(-90, rz('mon'))) / 100 + (S.monU || 0); S.ile += floor(mn); S.zar = (S.zar || 0) + floor(mn); S.monU = mn - floor(mn); } S.monety = []; S.koniec = PDR ? -1.4 : .001; S.wygrana = 1; if (PDR && PDR.egz) Egz.biomZa(); else if (PDR) { PDR.koniec = 1; zapisz(); } /* odświeżenie strony nie cofa zwycięstwa */ return; }
   if (p.sklep) { // stragan spada obok maga, w zasięgu wzroku, ale nie pod nogi
@@ -1165,7 +1170,7 @@ addEventListener('resize', () => { rozmiar(); if (pauza && S && !wczytuje && doc
 
 let bylZyc = -1;
 const FALA = Array.from({ length: 26 }, (_, i) => [i * 4, 1.5 * Math.sin(i * .93 + .6) + .7 * Math.sin(i * .41)]); let bylMax = 0; // łagodny brzeg żywicy w sercu
-function podzialSerca(n) { // delikatne rysy dzielą serce na tyle części, ile żyć ma postać; biegną dokładnie tam, gdzie zatrzyma się żywica
+function podzialSerca(n) { if (PDR) n /= 2; /* jedna część to mały cios: dwa życia */ // delikatne rysy dzielą serce na tyle części, ile żyć ma postać; biegną dokładnie tam, gdzie zatrzyma się żywica
   if (n === bylMax) return; bylMax = n; let d = ''; for (let i = 1; i < n; i++) d += FALA.map(([a, b], j) => (j ? 'L' : 'M') + a + ' ' + (12 + 65 * i / n + b).toFixed(2)).join(''); const g = (1.3 * min(1, 9 / n)).toFixed(2);
   $('rysy').innerHTML = `<clipPath id="wsercu"><path d="M50.6 23C45 15.6 37 14 29 15C17.6 16.4 11.4 25 11.6 35C12 47 20.6 56.6 30.4 66C38 73.4 45 79.4 50.6 84.8C56.6 79.4 64 73.4 71 66C80.6 56.6 89.4 47 89.6 35C89.8 25 83.6 16.4 72 15C64 14 56 15.6 50.6 23Z"/></clipPath><g clip-path="url(#wsercu)" fill="none" stroke-linejoin="round"><path d="${d}" transform="translate(0 ${g})" stroke="#ffd98a" stroke-opacity=".22" stroke-width="${g}"/><path d="${d}" stroke="#5a1f04" stroke-opacity=".5" stroke-width="${g}"/></g>`;
 }
@@ -1173,7 +1178,7 @@ function zycie() { // jedno serce maga: ubywa z niego żywicy
   podzialSerca(S.mag.max); const h = max(0, S.mag.hp); if (h === bylZyc) return; const z = $('zycie'), spadlo = h < bylZyc; bylZyc = h;
   z.setAttribute('aria-label', 'Życie: ' + h);
   /* pod spodem pusta oprawa, na niej serce z pęknięciami, przycięte do poziomu żywicy: ubywa jej przy każdym ciosie, a puste jest dopiero po ostatnim */
-  const f = min(1, h / S.mag.max), et = min(2, floor((1 - f) * 5 + 1e-6)), X = 12 + 65 * (1 - f); z.classList.toggle('malo', h > 0 && h <= 2);
+  const f = min(1, h / S.mag.max), et = min(2, floor((1 - f) * 5 + 1e-6)), X = 12 + 65 * (1 - f); z.classList.toggle('malo', h > 0 && h <= (PDR ? 4 : 2));
   z.querySelectorAll('img').forEach((i, n) => { i.hidden = !h ? n !== 5 : n !== et && !(n === 5 && f < 1); i.style.zIndex = n === 5 ? 0 : 1; if (n === et) i.style.clipPath = i.style.webkitClipPath = f < 1 ? `polygon(${FALA.map(([a, b]) => a + '% ' + (X + b) + '%').join()},100% 100%,0 100%)` : ''; });
   if (spadlo) { z.classList.remove('bol'); void z.offsetWidth; z.classList.add('bol'); }
 }
