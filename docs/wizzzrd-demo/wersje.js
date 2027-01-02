@@ -1,5 +1,6 @@
 // Skrót treści każdego pliku. Robi to robocze/wersje.py przy publikacji, ręcznie nic tu nie zmieniać.
-const WERSJE = Object.fromEntries(`g/ar_bloto.webp 33be089f
+const WERSJE = Object.fromEntries(`g/ar_blat.webp 4c3a6c3e
+g/ar_bloto.webp 33be089f
 g/ar_burza_0.webp 89344f6f
 g/ar_burza_1.webp 58c46df2
 g/ar_burza_2.webp 4867b259
@@ -22,6 +23,10 @@ g/ar_pien_4.webp c59d6701
 g/ar_pien_5.webp 063e6cf8
 g/ar_pien_6.webp c4f7df39
 g/banka.webp b3d1bac9
+g/be_kartka.webp 3be15570
+g/be_ksiega.webp 517449ec
+g/be_las.webp 9f369a28
+g/be_ramka.webp 2dcdf4c0
 g/blysk.webp 40eb9edc
 g/bruk.webp 2169ba71
 g/bruk_nr.webp 92febbe2
@@ -139,11 +144,13 @@ g/grzyb_zloty_p1.webp 1a401391
 g/grzyb_zloty_p2.webp fa0bfe56
 g/guz0.webp 4e7b57c6
 g/guz1.webp da6edd78
+g/ik_bestia.webp 7e52d665
 g/ik_cisza.webp 94cea330
 g/ik_dom.webp 2754a6b4
 g/ik_glos.webp 5d999cdf
 g/ik_kolo.webp b7e8ce75
 g/ik_kolo_m.webp 56feffc4
+g/ik_liczby.webp ead9204f
 g/ik_pauza.webp ee366327
 g/ik_x.webp 3176cc25
 g/ikona_180.png fb9d1710
@@ -250,7 +257,7 @@ g/m_x5.webp 6b738467
 g/m_x6.webp 1d614265
 g/ma_cialo.webp cbd285ea
 g/ma_zeby.webp de0158b1
-g/menu5.webp 0a633951
+g/menu5.webp 50c2af9b
 g/mistrz.webp b1c2a611
 g/mn_l_natura.webp fb03cf74
 g/mn_l_natura2.webp b30c8798
@@ -419,6 +426,8 @@ g/po_nietoperz.webp 45d00319
 g/po_pioro.webp d5b54ad0
 g/po_siec.webp c8ed240f
 g/po_skala.webp ef46a79c
+g/polka_ik.webp 0ba42b14
+g/portal.webp 10b7ef4f
 g/przycisk_ratunek.webp 114c57ba
 g/ps_babel.webp 00dc9df6
 g/ps_bloczek.webp ee3f8c45
@@ -426,6 +435,7 @@ g/ps_but.webp e671cb38
 g/ps_celownik.webp fcdaf79b
 g/ps_garnek.webp f3a2ca5f
 g/ps_goblin.webp 852a5180
+g/ps_kapelusz.webp 8b5a5d1b
 g/ps_kociol.webp 54497395
 g/ps_kopalnia.webp da2eb1ef
 g/ps_krasnolud.webp 62b95f41
@@ -434,7 +444,7 @@ g/ps_kret.webp be110227
 g/ps_kubas.webp f5e4a2b6
 g/ps_kubek.webp e2a50f5e
 g/ps_lina.webp fafa2d34
-g/ps_lis.webp 19832021
+g/ps_lis.webp 78f7bbbc
 g/ps_moneta.webp 249d6c2b
 g/ps_niedzwiedz.webp ebea6abf
 g/ps_niedzwiedz2.webp 0129af73
@@ -446,6 +456,7 @@ g/ps_podkowa.webp 7b2c8732
 g/ps_ropucha.webp 8a2af0c2
 g/ps_sroka.webp 8e0af528
 g/ps_stol.webp 0db8c2ea
+g/ps_stragan.webp 7acb7066
 g/ps_szoplina.webp 354fbc34
 g/ps_tor.webp e4de1cb9
 g/ps_tor0.webp cdf28dc5
@@ -455,16 +466,19 @@ g/ps_zet1.webp e9506846
 g/ps_zet2.webp df9e2194
 g/ps_zet3.webp 4de0d613
 g/ps_zet4.webp 3811dbbf
+g/ps_zwoj.webp 605443ff
 g/pudlo.webp 0584cb35
 g/pyt_ramka.webp 2ed1c61b
 g/r_natura.webp 3cec4410
 g/r_ogien.webp 26173b2a
 g/r_piorun.webp 16fb9420
 g/r_zimno.webp 8805e945
+g/re_kamien_ogien_ogien.webp fd721d27
 g/re_natura_ogien_ogien.webp 7bf7e19d
 g/re_natura_trucizna_woda.webp d82a084d
 g/re_ogien_natura_natura.webp e870163f
 g/re_pien.webp 1f0b687a
+g/re_piorun_swiatlo_wiatr.webp 9022e4ec
 g/re_piorun_woda_woda.webp 0c5e0e09
 g/re_trucizna_ogien_wiatr.webp 1d79009b
 g/re_wiatr_piorun_woda.webp e5c5478c
@@ -485,6 +499,7 @@ g/ru_zimno.webp 310f5ec9
 g/rz_pusta.webp 84bfbc2f
 g/sk_blat.webp 1e295f2e
 g/sk_bryly.webp 416cdd14
+g/sk_koc.webp adaf1e1e
 g/sk_kosci.webp 522f5f93
 g/sk_kosci_zl.webp 7064948c
 g/sk_kubek.webp 4423afc9
@@ -493,6 +508,8 @@ g/sk_pergamin.webp ce914c46
 g/sk_plyn.webp 26a6dc4f
 g/sk_polka.webp 7b9897e8
 g/sk_rynna.webp 01ded351
+g/sk_rynna2.webp 9e9d8898
+g/sk_rynna3.webp c9af00da
 g/sk_srodek.webp 960f7dcb
 g/sk_stol0.webp 9fc554a2
 g/sk_stol1.webp e59bd381
@@ -521,6 +538,7 @@ g/swiatla.webp 690868ff
 g/sy_dalej.webp ab01637b
 g/sy_dol.webp d52e52f0
 g/sy_gora.webp e27c2388
+g/sy_koniczyna.webp c58006dc
 g/sy_krok.webp cb9e4cb9
 g/sy_pas.webp f8f2a4d6
 g/sy_sila.webp 7f7ed3b2
@@ -613,7 +631,7 @@ g/ui_kasa.webp 7323e7e4
 g/ui_krag.webp f933992f
 g/ui_opcje.webp 3fd4d9ac
 g/ui_pauza.webp 8591289c
-g/ui_pergamin.webp 42f0c623
+g/ui_pergamin.webp ce914c46
 g/ui_szyld.webp 8332e3d8
 g/ui_tlo.webp 03540894
 g/ui_torba.webp 36dfe34b
@@ -637,12 +655,14 @@ g/wieko_m.webp 338acc98
 g/wieza.webp 861778b1
 g/wir1.webp 1e17b33e
 g/wir2.webp 12477181
+g/wir_portal.webp 6a9c31df
 g/wyb_lod.webp 3c4e8bf4
 g/z_trucizna.webp 4e882a8e
 g/z_wiatr.webp e748f3b4
 g/z_woda.webp 6670440b
 g/znaki_b.webp ec11ff53
 g/znaki_ef.webp 75d15088
+g/zw_kamien1.webp a83fe5f8
 g/zw_natura1.webp a62ad94e
 g/zw_natura3.webp 7bce9118
 g/zw_ogien1.webp dd24442d

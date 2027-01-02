@@ -59,7 +59,7 @@ const Logi = (() => {
       if (S.koniec && !S.wygrana) { a.kto = S.zab || (S.bije && S.bije.k); a.zost = J(S.wrogowie.filter(w => !w.pada && !w.kukla).map(w => [w.k, Math.round(100 * w.hp / w.max)])); koniecA('smierc'); } else if (p.stan === 'zdobycz' || p.stan === 'gotowe') koniecA('wygrana');
     }
     const zd = S.zdob; if (zd && zd.p.zdob === 1 && (!Z || Z.zd !== zd)) Z = { zd, l: zd.l.map(o => o.d.f[o.d.g]), od: performance.now(), nr: zd.p.nr }; // z których kości gracz wybiera
-    if (Z && Z.zd.p.zdob === 2) { const w = PDR.kosci.kub.slice(-Z.zd.ile); dodaj({ e: 'kosc', ...gdzie(), nr: Z.nr, zlota: Z.zd.zl ? true : undefined, dane: J(Z.l), wzieta: w.length ? w.map(d => d.f[d.g] + (d.z ? '*' : '')).join(' ') : undefined, sek: Math.round((performance.now() - Z.od) / 1000) }); Z = null; }
+    if (Z && Z.zd.p.zdob === 2) { const w = PDR.kosci.kub.slice(-Z.zd.ile - (Z.zd.zl ? 1 : 0)); dodaj({ e: 'kosc', ...gdzie(), nr: Z.nr, zlota: Z.zd.zl ? true : undefined, dane: J(Z.l), wzieta: w.length ? w.map(d => d.f[d.g] + (d.z ? '*' : '')).join(' ') : undefined, sek: Math.round((performance.now() - Z.od) / 1000) }); Z = null; }
   }
   function klatka(ms) { if (A && ms > 0 && ms < 2000 && !document.hidden) { A.kl++; A.sumK += ms / 1000; if (ms > 34) A.wol++; if (ms > 100) A.sza++; } } // płynność prawdziwego ekranu
   function cios(ile, kula, duzy) { if (A && A.ci.length < 90) A.ci.push([r1(A.t), S.bije && S.bije.k || '?', ile, kula ? 'pocisk' : duzy ? 'pole' : 'dotyk']); }
@@ -71,8 +71,8 @@ const Logi = (() => {
     if (!St) return; const s = St; St = null; dodaj({ ...s.o, ...uklad(), polka: polka(v), combo_m: J(Kosci.mozliwe()), padlo: L.padlo ? J(L.padlo) : undefined, przerz: L.przerz || 0, lacz: L.lacz || 0, kow: L.kow, zamian: (L.wloz || 0) + (L.zamien || 0) + (L.odloz || 0), ksiega: L.ksiega, srod: (Srodek.uklad() || {}).id, sek: Math.round((performance.now() - s.od) / 1000) });
   }
   function kram(wszedl, st) {
-    if (wszedl) { L = {}; K = { od: performance.now(), o: { e: 'kram', ...gdzie(), nr: miejsce(), kto: st.id, oferta: J(st.pol.filter(Boolean)), mon0: S.ile, zet0: PDR.zet || 0, gry0: st.gry } }; return; }
-    if (!K) return; const k = K; K = null; dodaj({ ...k.o, mon1: S.ile, zet1: PDR.zet || 0, gier: k.o.gry0 - st.gry, kupil: L.kup ? J(L.kup) : undefined, rzeczy: J(przedmioty), sek: Math.round((performance.now() - k.od) / 1000) });
+    if (wszedl) { L = {}; K = { od: performance.now(), o: { e: 'kram', ...gdzie(), nr: miejsce(), kto: st.id, oferta: J(st.pol.filter(Boolean)), mon0: S.ile, zet0: st.zet || 0, gry0: st.gry } }; return; }
+    if (!K) return; const k = K; K = null; dodaj({ ...k.o, mon1: S.ile, zet1: st.zet || 0, gier: k.o.gry0 - st.gry, kupil: L.kup ? J(L.kup) : undefined, rzeczy: J(przedmioty), sek: Math.round((performance.now() - k.od) / 1000) });
   }
   function bieg() { if (PDR.okno) return; B = performance.now(); Z = null; dodaj({ e: 'bieg', ...gdzie(), nr: PDR.tu ? PDR.tu.nr : PDR.nr, mon: PDR.ile, por: PDR.por || undefined, ...uklad(), polka: PDR.kosci ? polka(PDR.kosci.pol) : undefined, rzeczy: przedmioty.length ? J(przedmioty) : undefined }); }
   function wstep() { dodaj({ e: 'wstep', sek: Math.round((performance.now() - B) / 1000) }); } // ile minęło od „Podróż” do podniesienia ognia

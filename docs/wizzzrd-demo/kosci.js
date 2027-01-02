@@ -1,6 +1,6 @@
 'use strict';
 /* Kości z żywiołami i półka: same zasady, bez rysowania. Stół jest w stol.js, a wybór kości po arenie w zdobycz.js.
-   Zasady autora (2026-12-29): każdy bohater ma od początku siedem żywiołów, a trzech nie ma wcale (BRAK). Po każdej arenie bierze się jedną kość z trzech, a z bossa wypada złota.
+   Zasady autora (2026-12-29): każdy bohater ma od początku siedem żywiołów (od v278 w Przygodzie sześć losowych, zywiolyG), a trzech nie ma wcale (BRAK). Po każdej arenie bierze się jedną kość z trzech, a z bossa wypada złota.
    Przy stole lecą wszystkie kości, raz można przerzucić dowolne z nich, a potem kości się otwierają i żywioły wskakują na półkę. Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), nic nie łączy się samo i nie da się tego cofnąć.
    Te same żywioły można wkładać do różdżek i do run obok nich, ile razy się chce. Układ zostaje na zawsze, rzut go nie rusza.
    PDR.r i PDR.m: żywioły w różdżkach i obok nich, PDR.s: żywioł na środku, który jest czarem gracza (srodek.js), PDR.mie: ich siła (0, 1, 2), PDR.runy: siedem żywiołów bohatera.
@@ -12,6 +12,16 @@ const BRAK = { // tych trzech żywiołów bohater nie ma wcale; dobrane tak, że
   zaroslaw: ['piorun', 'trucizna', 'wiatr'], sztormir: ['natura', 'smierc', 'kamien'], neonidas: ['zimno', 'kamien', 'wiatr'], rabislaw: ['piorun', 'zimno', 'swiatlo']
 };
 const zywiolyP = (p = 'kichot') => RUNY.filter(r => !(BRAK[p] || []).includes(r));
+/* Żywioły Przygody (autor, 2027-01-01: „niech w każdej przygodzie inne 6 żywiołów się używa w grze, żeby było jakieś urozmaicenie”). Losuje się taka szóstka, z której da się złożyć co najmniej sześć comb na co najmniej pięciu różdżkach
+   (75 z 210 możliwych), a z poprzednią ma najwyżej cztery wspólne; zaczyna się od innej różdżki niż ostatnio. Pierwsza Przygoda w życiu ma stałą, najbogatszą w comba szóstkę i ogień. Ostatnia szóstka (fig_zyw) zapisuje się, gdy mag podniesie pierwszy żywioł. */
+const zywiolyG = () => {
+  if (window.DEMO) return { runy: zywiolyP(), zst: 'ogien' }; const P1 = ['ogien', 'piorun', 'natura', 'woda', 'trucizna', 'wiatr']; if (store.get('fig_wstep') !== '1') return { runy: P1, zst: 'ogien' };
+  let by = []; try { by = JSON.parse(store.get('fig_zyw') || '[]'); } catch (e) {} if (!Array.isArray(by) || !by.length) by = ['ogien', ...P1]; const [zs, ...st] = by, R = Object.values(REAKCJE); let naj = null;
+  for (let i = 0; i < 400; i++) {
+    const l = [...RUNY]; for (let j = 9; j; j--) { const q = Math.floor(Math.random() * (j + 1)); [l[j], l[q]] = [l[q], l[j]]; } const s = l.slice(0, 6), m = R.filter(r => [r.k, r.a, r.b].every(q => s.includes(q))), roz = new Set(m.map(r => r.k)); if (m.length < 6 || roz.size < 5) continue;
+    const start = s.find(q => q !== zs && roz.has(q)); naj = { runy: RUNY.filter(q => s.includes(q)), zst: start }; if (s.filter(q => st.includes(q)).length <= 4) break;
+  } return naj;
+};
 const Kosci = (() => {
   const NAJ_S = 2, BAZA = { ogien: 1.43, piorun: 1.09, natura: .8, zimno: .75, woda: .88, trucizna: 1.05, swiatlo: .98, smierc: .69, kamien: 1.15, wiatr: 1.29 }; // najwyższa siła; ile biją zwykłe różdżki względem średniej, zmierzone w walce
   const nowe = () => ({ wer: 2, kub: [], pol: [], n: 0, z: Math.random().toString(36).slice(2) }); // z: ziarno rzutów w Podróży
@@ -23,20 +33,28 @@ const Kosci = (() => {
     const inne = tas(runy.filter(r => r !== g), R), n = min(6, 3 + wiecej), l = Array(n).fill(g); for (let i = 0; l.length < 6; i++) l.push(inne.length ? inne[i % inne.length] : g); const f = tas(l, R); return { f, g: f.indexOf(g), z };
   }
   // autor (2026-12-30): „nagrody z kości nie powinny być po każdej arenie, to za często”: w Podróży i w graniu dalej kość daje ostatnia arena przed stołem, a boss złotą; w Egzaminie aren przed stołem jest mało, więc każda
-  const daje = (nr, mapa) => { if (mapa[nr].boss) return !mapa.some(q => q.final || q.ost /* boss nowej krainy: dalej nie ma już stołu */); /* po Kolosie nie ma nagród, Przygoda jest skończona (autor, 2026-12-30) */ const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
-  const ile = (kr = PDR.kr) => PDR.egz ? 1 : kr < 2 ? 2 : 3; // ile kości bierze się naraz przed stołem (autor, 2026-12-30: „niech się zdobywa 2 lub potem 3 kości, a nie 1”): w lesie i na bagnie dwie, dalej trzy; boss wlicza w to złotą
-  function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, max(p.boss ? 0 : 3, ile() + (p.boss ? 0 : 1)) + rz('wybor')), l = tas(PDR.runy, R); /* gdy żywiołów jest mniej niż kości, idą od nowa po kolei */ return Array.from({ length: n }, (_, i) => l[i % l.length]).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się ile() po arenie p; u bossa leży obok nich złota, więc jest ich o jedną mniej
+  const daje = (nr, mapa) => { if (!mapa[nr].boss && Kosci.naStole()) return false; if (mapa[nr].boss) return !mapa.some(q => q.final || q.ost /* boss nowej krainy: dalej nie ma już stołu */); /* po Kolosie nie ma nagród, Przygoda jest skończona (autor, 2026-12-30) */ const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
+  const ile = (kr = PDR.kr) => PDR.egz ? 1 : kr < 2 ? 2 : 3; // ile kości bierze się naraz przed stołem (autor, 2026-12-30: „niech się zdobywa 2 lub potem 3 kości, a nie 1”): w lesie i na bagnie dwie, dalej trzy; u bossa liczy się to z BOSS_ILE
+  const BOSS_ILE = 2, BOSS_Z = 3; // autor (2027-01-01): złota kość z bossa od razu sama wpada do kubka, a gracz wybiera jeszcze 2 z 3 szarych (w Egzaminie boss daje tylko złotą)
+  function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, (p.boss && !egz('bezzlotej') ? BOSS_Z : max(3, ile() + 1)) + rz('wybor')), l = tas(PDR.runy, R); /* gdy żywiołów jest mniej niż kości, idą od nowa po kolei */ return Array.from({ length: n }, (_, i) => l[i % l.length]).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się ile() po arenie p, a u bossa BOSS_ILE
+  /* Kości przy stołach Przygody (autor, 2027-01-02): w lesie po drugiej arenie stół z dwiema kośćmi, a dalej w każdej krainie dwa stoły: na początku 3 zwykłe kości (złotą daje boss, razem 4) i w połowie 2, obok sklepikarza.
+     Kości się nie kupuje ani nie zbiera z aren. Ile ich czeka, mówi pole kos w krainy.js; nakryj() wkłada je do kubka, gdy stół staje na polanie. PDR.kosci.st = ostatni stół, przy którym już leżały. */
+  const naStole = () => !(PDR && (PDR.egz || PDR.nk || PDR.dal)); // Egzamin i testowe krainy mają po staremu kości do wyboru po arenie
+  function nakryj(p) {
+    const K = PDR.kosci, n = MIEJSCA[p.nr] && MIEJSCA[p.nr].kos, k = kluczM(p); if (!n || PDR.okno || !naStole() || K.st === k || PDR.ulO.includes(k)) return; K.st = k; K.kub.push(...stolowe(p, n)); zapisz();
+  }
+  function stolowe(p, n) { const R = los('stolowe' + kluczM(p)), l = tas(PDR.runy, R); return Array.from({ length: n }, (_, i) => ({ ...kosc(l[i % l.length], R, 0, PDR.runy, rz('scianki')), n: kluczM(p) })); } // każda ma inny główny żywioł
   function zlota(p) { const R = los('zlota' + kluczM(p)); return kosc(tas(PDR.runy, R)[0], R, 1, PDR.runy, rz('scianki')); } // z bossa: daje od razu żywioł drugiej siły
   function wez(d, p) { PDR.kosci.kub.push({ f: [...d.f], g: d.g, z: d.z ? 1 : 0, n: kluczM(p) }); }
-  function cofnij(od) { const K = PDR.kosci; K.kub = K.kub.filter(d => d.n === undefined || d.n < od); } // powrót do wcześniejszego miejsca oddaje kości zdobyte dalej, bo te areny gra się jeszcze raz
+  function cofnij(od) { const K = PDR.kosci; K.kub = K.kub.filter(d => d.n === undefined || d.n < od); if (K.st >= od) delete K.st; } // powrót do wcześniejszego miejsca oddaje kości zdobyte dalej, bo te areny gra się jeszcze raz
   const rzuty = () => max(0, 1 + rz('rzuty')), laczyRozne = () => max(0, rz('kow')); // ile razy przy stole można przerzucać i ile razy wolno połączyć dwa różne żywioły tej samej siły
 
   /* ---------- dwie rzeczy na stół ---------- */
   function sciankaPo(d, bylo, R) { // na którą ściankę spada kość; bylo: żywioł sprzed przerzutu, który przy Znaczonej kostce nie może wypaść drugi raz, chyba że kość ma go na każdej ściance
     const l = [0, 1, 2, 3, 4, 5].filter(i => d.f[i] !== bylo); return l.length ? l[floor(R() * l.length)] : floor(R() * 6);
   }
-  function dorzuc(r) { // Złote kowadło: połączenie dwóch takich samych daje jeszcze jeden żywioł bohatera, pierwszej siły i zawsze inny niż łączony
-    const K = PDR.kosci, l = PDR.runy.filter(q => q !== r); if (!l.length) return null; K.dn = (K.dn || 0) + 1; return [l[floor(los('dorzut' + K.dn)() * l.length)], 0]; // K.dn: ile ich już było, żeby każdy następny losował się od nowa
+  function dorzuc(r) { // Złote kowadło: połączenie dwóch takich samych daje jeszcze jeden losowy żywioł bohatera, zawsze inny niż łączony i od razu drugiej siły (autor, 2027-01-01: „losową runę przy mergowaniu, ale nie tych najsłabszych”)
+    const K = PDR.kosci, l = PDR.runy.filter(q => q !== r); if (!l.length) return null; K.dn = (K.dn || 0) + 1; return [l[floor(los('dorzut' + K.dn)() * l.length)], 1]; // K.dn: ile ich już było, żeby każdy następny losował się od nowa
   }
 
   /* ---------- miejsca i półka ---------- */
@@ -89,5 +107,5 @@ const Kosci = (() => {
     const K = s.kosci = nowe(), stare = PDR; PDR = s; try { for (let i = 0; i < ile + zl; i++) K.pol.push([s.runy[Math.floor(Math.random() * s.runy.length)], i < ile ? 0 : 1]); for (const g of otwarteM()) { const x = co(g); if (x) { K.pol.push(x); wstaw(g, null); } }
       for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < K.pol.length && !zm; i++) for (let j = i + 1; j < K.pol.length; j++) if (laczySie(K.pol[i], K.pol[j]) && K.pol.length > otwarteM().length) { K.pol[i] = [K.pol[i][0], K.pol[i][1] + 1]; K.pol.splice(j, 1); zm = 1; break; } } najmocniej(); } finally { PDR = stare; }
   }
-  return { NAJ_S, nowe, kosc, daje, ile, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, czarM, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
+  return { NAJ_S, naStole, nakryj, stolowe, nowe, kosc, daje, ile, BOSS_ILE, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, czarM, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
 })();

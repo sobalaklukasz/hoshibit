@@ -8,7 +8,7 @@
    Miejsca zależą tylko od kształtu mapy, bez wspólnych losów gry. Ładuje się po lod.js i areny.js, a z gra.js korzysta dopiero w trakcie gry. */
 const Skraj = (() => {
   const { odlK, los1, gl_, plotno } = Woda.silnik, S16 = 16, DALEKO = 122, OD = 34, DO = 390, KR = 200, ST = 8, MAX = 460; // DALEKO: od tej odległości rzecz jest namalowana na podłodze; OD, DO: gdzie gradient się zaczyna i kończy
-  const CIEMNE = { 0: [26, 21, 46], 1: [16, 29, 36], 2: [24, 34, 50], 3: [26, 31, 35], 4: [18, 18, 40] }, NOWA = [27, 26, 34], kolor = () => CIEMNE[zestaw] || NOWA; // tym mnoży się najdalsza ziemia
+  const CIEMNE = { 0: [26, 21, 46], 1: [16, 29, 36], 2: [24, 34, 50], 3: [26, 31, 35], 4: [18, 18, 40] }, NOWA = [27, 26, 34], kolor = () => zestaw === 0 && LASK ? LASK.ob : CIEMNE[zestaw] || NOWA; // tym mnoży się najdalsza ziemia
   const moc = d => gl_(OD, DO, d) ** .8, niebo = k => k.wy === 'przepasc', wlasna = k => Areny.bezTrawy(k) && !niebo(k); // wlasna: stół i sala komisji mają dookoła swoją podłogę
 
   /* ---------- jak daleko stąd do pola, po którym się chodzi ---------- */
@@ -43,7 +43,7 @@ const Skraj = (() => {
     if (ROW) for (const k of las) if (!wlasna(k)) k.oz = k.oz.filter(q => q.duzy || q.ozd);
     for (const k of las) for (const q of k.oz) { q.h ||= q.w * I['l_' + q.n].height / I['l_' + q.n].width; q.od = SI.od(q.gas ? max(0, q.gas.et - 1) : OST, q.x, srodek(q)); q.da = q.od >= DALEKO && !q.duzy && !q.ozd && !wlasna(k) ? 1 : 0; q.et = k.et; dodaj(q); }
     for (const k of las) for (const q of k.oz) if (q.da && obok_(q.x, srodek(q)).some(o => !o.da && o !== q && o.y < q.y && abs(o.x - q.x) < (o.w + q.w) * .4 && q.y - q.h * .9 < o.y)) q.da = 0; // rzecz z podłogi nie może stać przed rzeczą, która rysuje się nad podłogą
-    const maski = {}, maska = n => maski[n] ||= sylwetka(n), T = teren(), listy = k => T && !Areny.bezTrawy(k) ? T.gaszcz : [DRZ, NIZ, KRZ].map(z => Object.entries(Areny.lista(z, k.wy)).map(([n, v]) => [n, v[0]]));
+    const maski = {}, maska = n => maski[n] ||= sylwetka(n), T = teren(), listy = k => T && !Areny.bezTrawy(k) ? T.gaszcz : [DRZ, NIZ, KRZ].map(z => Object.entries(Areny.lista(z, k.wy)).filter(([n]) => !Areny.JEDNA.test(n)).map(([n, v]) => [n, v[0]]));
     const kolej = (l, t) => l.map(k => [los1(k.c + zi % 997, k.j, t), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
     const zajete = (x, y, s, w, h) => duze.some(o => y > o.y - 20 && y - h * .92 < o.y + 24 && abs(o.x - x) < (o.w + w) * .48) || wolne_.some(o => hypot(o.x - x, (s - o.y) * .9) < o.r + w * .4);
     const wlasciciel = (x, y, e) => { const k = GL.get(poleNa(x, y)); if (k && k.et <= e && !wlasna(k)) return k; let naj = null, od = 420; for (const q of las) if (q.et <= e && !wlasna(q)) { const o = hypot(hx(q.c) - x, hy(q.j) - y); if (o < od) { od = o; naj = q; } } return naj; }; // kafel lasu, z którym ta rzecz spada

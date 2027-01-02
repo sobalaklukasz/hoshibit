@@ -6,7 +6,7 @@
 <script>window.DEMO = 1;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=271"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=305"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD demo</title>
 <meta name="description" content="Wkładaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta name="theme-color" content="#0d0a1e">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" type="image/png" sizes="192x192" href="g/ikona_192.png?v=dc7d5b77">
 <link rel="apple-touch-icon" sizes="180x180" href="g/ikona_180.png?v=fb9d1710">
-<link rel="preload" as="image" href="g/menu5.webp?v=0a633951">
+<link rel="preload" as="image" href="g/menu5.webp?v=50c2af9b">
 <link rel="preload" as="image" href="g/logo.webp?v=e64eaf43">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="f/texturina-latin.woff2?v=2f3eb76d">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="f/texturina-latin-ext.woff2?v=558f4409">
@@ -57,13 +57,75 @@ const figStraz = (() => {
   return { nie: e => { if (e) notuj(String(e.message || e)); return po.then(pokaz); } }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=d7a1620d">
+<link rel="stylesheet" href="styl.css?v=075ee464">
 </head>
 <body>
+<div id="hoshi" role="img" aria-label="Hoshibit"><canvas></canvas></div>
+<style>#hoshi{position:fixed;inset:0;z-index:50;background:#24124f;transition:opacity .4s;touch-action:none}#hoshi canvas{display:block;width:100%;height:100%}#hoshi.znika{opacity:0}</style>
+<script>
+// Hoshibit logo intro "5E": the star hops over the letters like over keys and lights them up (the owner's pick, 2027-01-02).
+// HoshibitIntro.play(canvas, {audio: AudioContext, sound: AudioBuffer of hoshibit-intro.wav}) -> Promise, done after 3.4 s
+// HoshibitIntro.frame(canvas, t) draws one moment; t >= 3.4 = the plain logo. The canvas needs a CSS size; any shape, the logo is centred.
+// The star lands at 1.5 s. Without `sound` it plays silently. Browsers let sound start only after a tap.
+const HoshibitIntro=(()=>{
+const BLUE='#5ad2ff',PINK='#ff6096',GOLD='#ffd84a',WHITE='#ffffff',NIGHT='#24124f',GHOST='#3d2580';
+const r3=(a,n)=>Array(n).fill(a);
+const GL={H:[...r3('##...##',3),...r3('#######',2),...r3('##...##',4)],O:['.#####.','#######',...r3('##...##',5),'#######','.#####.'],
+S:['.######','#######','##.....','######.','.######','.....##','.....##','#######','######.'],I:['####','####',...r3('.##.',5),'####','####'],
+B:['######.','#######','##...##','######.','######.','##...##','##...##','#######','######.'],T:['######','######',...r3('..##..',7)]};
+const STAR=['....#....','.c..#..p.','....#....','...###...','####W####','...###...','....#....','.p..#..c.','....#....'];
+const G=[]; // glyphs: {x,y,w,h,cells}; number 8 is the star
+const add=(rows,x,y,ink)=>{const g={x,y,w:rows[0].length,h:rows.length,cells:[]};rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!='.')g.cells.push({x:x+i,y:y+j,c:ink(c),g:G.length})}));G.push(g)};
+let px=0;for(const c of 'HOSHI'){add(GL[c],px,0,()=>BLUE);px+=GL[c][0].length+2}
+px=0;for(const c of 'BIT'){add(GL[c],px,13,()=>PINK);px+=GL[c][0].length+2}
+add(STAR,28,13,c=>({'#':GOLD,W:WHITE,p:PINK,c:BLUE})[c]);
+const S=G[8],LET=G.slice(0,8),CELLS=LET.flatMap(g=>g.cells);
+const H=1.5,END=3.4; // every animation and every sound has its main hit at 1.5 s, so any two fit together
+const rnd=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+const cl=v=>Math.max(0,Math.min(1,v)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const out=v=>1-(1-v)**3,io=v=>v<.5?4*v*v*v:1-(-2*v+2)**3/2,back=v=>1+2.7*(v-1)**3+1.7*(v-1)**2;
+const mix=(a,b,k)=>{const p=i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k);return `rgb(${p(1)},${p(3)},${p(5)})`};
+
+let g2,sz,ox,oy,shx=0,shy=0;
+const P=(x,y,c,a=1,w=1,h=1)=>{if(a<=0||w<=0||h<=0)return;const l=Math.round((x+shx)*sz),t=Math.round((y+shy)*sz),r=Math.round((x+shx+w)*sz),b=Math.round((y+shy+h)*sz);g2.globalAlpha=Math.min(1,a);g2.fillStyle=c;g2.fillRect(ox+l,oy+t,Math.max(1,r-l),Math.max(1,b-t))};
+// a whole glyph moved by dx,dy and stretched round its middle (by=1: round its foot)
+const glyph=(g,dx=0,dy=0,sx=1,sy=1,o={})=>{const cx=g.x+g.w/2,cy=o.foot?g.y+g.h:g.y+g.h/2;for(const c of g.cells)P(cx+(c.x-cx)*sx+dx,cy+(c.y-cy)*sy+dy,o.c||(o.k?mix(c.c,o.to||WHITE,o.k):c.c),o.a??1,sx,sy)};
+const star=(cx,cy,s=1,o={})=>glyph(S,cx-32.5,cy-17.5,s*(o.turn??1),s,o);
+const sparks=(t,t0,x,y,n,seed,pow=16,cols=[GOLD,WHITE,PINK,BLUE])=>{const u=t-t0;if(u<0||u>.8)return;for(let i=0;i<n;i++){const a=rnd(seed+i)*6.28,v=pow*(.4+rnd(seed+i+50)*.8),e=out(u/.8);P(x+Math.cos(a)*v*e-.5,y+Math.sin(a)*v*e+9*u*u-.5,cols[i%cols.length],1-u/.8)}};
+const ring=(t,t0,x,y,R,c=WHITE,d=.45)=>{const u=(t-t0)/d;if(u<0||u>1)return;const n=64,r=R*out(u);for(let i=0;i<n;i++)P(x+Math.cos(i/n*6.283)*r-.5,y+Math.sin(i/n*6.283)*r-.5,c,(1-u)*.9)};
+const twinkle=(t,t0=H+.1)=>{const u=t-t0;if(u<0)return;[[-4,-3],[43,4],[24,26],[-5,19],[44,21],[18,-5]].forEach(([x,y],i)=>{const v=(u-i*.18)/.5;if(v>0&&v<1){const a=Math.sin(v*3.14);P(x,y,WHITE,a);if(a>.5){P(x-1,y,GOLD,a);P(x+1,y,GOLD,a);P(x,y-1,GOLD,a);P(x,y+1,GOLD,a)}}})};
+const bounce=(t,t0,h)=>{const u=t-t0;if(u<0)return 0;if(u<.26)return-h*Math.sin(u/.26*3.14);if(u<.42)return-h*.3*Math.sin((u-.26)/.16*3.14);return 0};
+const logo=()=>G.forEach(g=>glyph(g));
+const JUMP=[.15,.3,.45,.6,.75,1.02,1.16,1.3];
+const scene=t=>{
+ const top=LET.map(g=>[g.x+g.w/2,g.y-4.5]);
+ LET.forEach((g,i)=>{const u=t-JUMP[i];if(u<0)glyph(g,0,0,1,1,{c:GHOST});else{const q=u<.24?Math.sin(u/.24*3.14):0;glyph(g,0,0,1+q*.1,1-q*.25,{foot:1,k:Math.max(0,1-u/.18)})}sparks(t,JUMP[i],top[i][0],top[i][1]+4,5,i*9,7,[GOLD,WHITE])});
+ let i=JUMP.findIndex(j=>t<j),x,y;if(t>=H){x=32.5;y=17.5+bounce(t,H,2.5)}else{const ti=i<0?H:JUMP[i],t0=i==0?-.12:i<0?JUMP[7]:JUMP[i-1],A=i==0?[-10,-4]:i<0?top[7]:top[i-1],B=i<0?[32.5,17.5]:top[i],u=seg(t,t0,ti);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u-(i==5?7:6)*4*u*(1-u)}
+ star(x,y);sparks(t,H,32.5,21,14,77);twinkle(t,H+.15)};
+const frame=(cv,t)=>{const r=Math.min(3,devicePixelRatio||1),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(!w||!h)return;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+ g2=cv.getContext('2d');sz=Math.max(1,Math.floor(Math.min(w/50,h/36)));ox=Math.round((w-40*sz)/2);oy=Math.round((h-22*sz)/2);g2.globalAlpha=1;g2.fillStyle=NIGHT;g2.fillRect(0,0,w,h);if(t>=END)logo();else scene(t);g2.globalAlpha=1};
+const play=(cv,{audio,sound}={})=>{if(audio&&sound){const s=audio.createBufferSource();s.buffer=sound;s.connect(audio.destination);s.start()}
+ const t0=performance.now()+(audio?.outputLatency||0)*1000;return new Promise(ok=>{const go=n=>{const t=Math.max(0,(n-t0)/1000);frame(cv,t);t<END?requestAnimationFrame(go):ok()};requestAnimationFrame(go)})};
+return{play,frame,END}})();
+// Logo studia na samym początku dema (autor, 2027-01-02: „dodaj na początek logo Hoshibit”). demo.py wkleja to do strony zaraz po <body>, razem z hoshibit-intro.js.
+// Gra wczytuje się w tym czasie pod spodem. Dźwięk gra od razu tam, gdzie przeglądarka pozwala, a na iPhonie dopiero od dotknięcia, od tego miejsca, w którym jest animacja. Gdy gracz wyciszył demo, jest cisza.
+(() => {
+  const e = document.getElementById('hoshi'), cv = e.firstElementChild, zl = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'], wez = k => { try { return localStorage.getItem('wizzzrd_demo_' + k); } catch (x) { return null; } };
+  let t0 = 0, AC = null, dz = null, gra = 0, koniec = 0; const teraz = () => t0 ? (performance.now() - t0) / 1000 : 0;
+  function glos() { if (gra || koniec || !t0 || !dz || !AC || AC.state !== 'running') return; const od = teraz(); if (od > 2.6) return; gra = 1; const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = Math.min(1, +(wez('fig_glos') ?? 1)) ** 1.6; s.buffer = dz; s.connect(g); g.connect(AC.destination); s.start(0, od); }
+  const lap = x => { if (!e.isConnected || koniec) return; x.stopImmediatePropagation(); if (x.cancelable && x.type !== 'keydown') x.preventDefault(); if (AC && AC.state !== 'running') AC.resume().then(glos, () => {}); }; // dotknięcie nie trafia do gry pod spodem, tylko włącza dźwięk
+  for (const z of zl) addEventListener(z, lap, { capture: true, passive: false });
+  function zejdz() { if (koniec) return; koniec = 1; HoshibitIntro.frame(cv, 9); e.classList.add('znika'); setTimeout(() => { e.remove(); for (const z of zl) removeEventListener(z, lap, { capture: true }); if (AC) setTimeout(() => AC.close().catch(() => {}), 2500); }, 450); }
+  if (wez('fig_dzwiek') !== '0') try { const A = window.AudioContext || window.webkitAudioContext; AC = new A(); AC.onstatechange = glos; fetch('hoshibit.m4a').then(r => r.arrayBuffer()).then(b => new Promise((ok, zle) => AC.decodeAudioData(b, ok, zle))).then(b => { dz = b; glos(); }).catch(() => {}); } catch (x) { AC = null; }
+  const klatka = () => { if (koniec) return; const t = teraz(); HoshibitIntro.frame(cv, t); if (t >= HoshibitIntro.END) return zejdz(); requestAnimationFrame(klatka); };
+  const rusz = () => { if (t0) return; t0 = performance.now(); setTimeout(zejdz, 4200); /* gdy karta jest schowana, klatek nie ma */ requestAnimationFrame(klatka); glos(); };
+  HoshibitIntro.frame(cv, 0); const czek = setInterval(() => { if (!AC || dz) { clearInterval(czek); rusz(); } }, 30); setTimeout(() => { clearInterval(czek); rusz(); }, 500); // pół sekundy na dźwięk, potem animacja rusza i bez niego
+})();
+</script>
 <canvas id="c"></canvas>
 
 <main id="start" hidden>
-  <div class="scena"><img class="tlo" src="g/menu5.webp?v=0a633951" alt=""><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
+  <div class="scena"><img class="tlo" src="g/menu5.webp?v=50c2af9b" alt=""><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <h1 class="tytul" aria-label="WIZZZRD"></h1>
   <button id="podroz" class="plyta zloto mal">Przygoda</button>
   <button id="do_egz" class="plyta drewno mal" hidden>Wróć do egzaminu</button>
@@ -74,9 +136,9 @@ const figStraz = (() => {
 
 <header id="gora">
   <ol id="droga" aria-hidden="true"></ol>
-  <button id="opcje_ik" aria-label="Opcje"><img class="w_grze" src="g/ik_kolo.webp?v=b7e8ce75" alt=""><img class="w_pauza" src="g/ik_pauza.webp?v=ee366327" alt=""><img class="w_menu" src="g/ik_kolo_m.webp?v=56feffc4" alt=""></button>
+  <button id="opcje_ik" aria-label="Opcje"><img loading="lazy" class="w_grze" src="g/ik_kolo.webp?v=b7e8ce75" alt=""><img loading="lazy" class="w_pauza" src="g/ik_pauza.webp?v=ee366327" alt=""><img class="w_menu" src="g/ik_kolo_m.webp?v=56feffc4" alt=""></button>
 </header>
-<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=4baf8676" alt=""><img src="g/w_serce1.webp?v=46f20355" alt="" hidden><img src="g/w_serce2.webp?v=be486bf7" alt="" hidden><img src="g/w_serce3.webp?v=b5a5bb23" alt="" hidden><img src="g/w_serce4.webp?v=68cc4b91" alt="" hidden><img src="g/w_serce5.webp?v=c5529cb5" alt="" hidden><svg id="rysy" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+<div id="zycie" role="img" hidden><img loading="lazy" src="g/w_serce0.webp?v=4baf8676" alt=""><img loading="lazy" src="g/w_serce1.webp?v=46f20355" alt="" hidden><img loading="lazy" src="g/w_serce2.webp?v=be486bf7" alt="" hidden><img loading="lazy" src="g/w_serce3.webp?v=b5a5bb23" alt="" hidden><img loading="lazy" src="g/w_serce4.webp?v=68cc4b91" alt="" hidden><img loading="lazy" src="g/w_serce5.webp?v=c5529cb5" alt="" hidden><svg id="rysy" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
 
 <div id="monety" role="img" hidden><b></b></div>
 
@@ -85,7 +147,7 @@ const figStraz = (() => {
 <p id="reakcja" hidden aria-live="polite"></p>
 
 <button id="atak" hidden aria-label="Atak"><img alt=""><canvas class="ru"></canvas></button>
-<button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img src="g/przycisk_ratunek.webp?v=114c57ba" alt=""><canvas class="ru" hidden></canvas></button>
+<button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img loading="lazy" src="g/przycisk_ratunek.webp?v=114c57ba" alt=""><canvas class="ru" hidden></canvas></button>
 <button id="srodek" hidden><canvas></canvas></button>
 
 <main id="wybor" hidden>
@@ -100,7 +162,7 @@ const figStraz = (() => {
   <div id="pudlo"><div id="towary" role="radiogroup" aria-label="Towary"></div></div>
   <p id="znizka" aria-live="polite"></p>
   <div id="lada">
-    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=2dface67" alt="" class="s1"><img src="g/kosc2.webp?v=58ab5d5b" alt="" class="s2"><img src="g/kosc3.webp?v=83dc7204" alt="" class="s3"><img src="g/kosc4.webp?v=9dbd135c" alt="" class="s4"><img src="g/kosc5.webp?v=cdeeef87" alt="" class="s5"><img src="g/kosc6.webp?v=c37175a5" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=470c94d5" alt="Cena rzutu:"><b></b></i></button>
+    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img loading="lazy" src="g/kosc1.webp?v=2dface67" alt="" class="s1"><img loading="lazy" src="g/kosc2.webp?v=58ab5d5b" alt="" class="s2"><img loading="lazy" src="g/kosc3.webp?v=83dc7204" alt="" class="s3"><img loading="lazy" src="g/kosc4.webp?v=9dbd135c" alt="" class="s4"><img loading="lazy" src="g/kosc5.webp?v=cdeeef87" alt="" class="s5"><img loading="lazy" src="g/kosc6.webp?v=c37175a5" alt="" class="s6"></span></span><i><img loading="lazy" src="g/moneta1.webp?v=470c94d5" alt="Cena rzutu:"><b></b></i></button>
     <button id="kup" class="glowny"></button>
   </div>
   <button id="dalej" class="drugi">W drogę</button>
@@ -117,7 +179,7 @@ const figStraz = (() => {
 <div id="t_pasek" class="testy" role="group" aria-label="Testy"><button data-t="runy">Stół</button><button data-t="sklep">Sklep</button><button data-t="potwory">Potwory</button></div>
 
 <section id="tablica" hidden aria-label="Runy">
-  <div id="rog"><button id="do_kapelusza" aria-label="Zmień kapelusz" hidden><img alt="" decoding="sync"></button><button id="do_ksiegi" aria-label="Księga comb" hidden><img src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
+  <div id="rog"><button id="do_kapelusza" aria-label="Zmień kapelusz" hidden><img alt="" decoding="sync"></button><button id="do_ksiegi" aria-label="Księga comb" hidden><img loading="lazy" src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
   <h1 id="k_tyt">Ulepsz miejsce</h1>
   <p class="portfel maly" aria-label="Monety"><b id="kasa3"></b></p>
   <div id="deska"><svg id="linie" viewBox="0 0 100 100" aria-hidden="true"></svg><canvas id="plyn" aria-hidden="true"></canvas><canvas id="mag_t" aria-hidden="true"></canvas><div id="gniazda"></div></div>
@@ -132,10 +194,10 @@ const figStraz = (() => {
 
 <section id="stolik" hidden aria-label="Stół z kośćmi"><div id="sk_sc">
   <i id="sk_tlo"></i><canvas id="sk_c"></canvas>
-  <div id="sk_sr"><button id="sk_comba">Comba<img src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
+  <div id="sk_sr"><button id="sk_comba">Comba<img loading="lazy" src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
   <div id="sk_op" aria-live="polite" hidden></div>
   <p id="sk_hi" aria-live="polite"></p>
-  <button id="sk_dalej" class="glowny"></button><button id="sk_kolo" aria-label="Opcje"><img src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><img id="sk_rzecz" alt="" hidden><b id="sk_ile" hidden></b><img id="sk_lapa" src="g/lapa.webp?v=a0aa37a0" alt="" hidden>
+  <button id="sk_dalej" class="glowny"></button><button id="sk_kolo" aria-label="Opcje"><img loading="lazy" src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="sk_pod" aria-label="Twoja półka" hidden><img src="g/polka_ik.webp?v=0ba42b14" alt="" decoding="sync" draggable="false"></button><button id="sk_rzecz" hidden><img alt=""></button><b id="sk_ile" hidden></b><img loading="lazy" id="sk_lapa" src="g/lapa.webp?v=a0aa37a0" alt="" hidden>
 </div></section>
 
 <section id="kupcy" hidden aria-label="Kupiec"><canvas></canvas></section>
@@ -147,32 +209,37 @@ const figStraz = (() => {
   <button id="wez" class="glowny"></button>
 </section>
 
-<div id="galka" hidden aria-hidden="true"><img src="g/gal_podst.webp?v=b45e715f" alt=""><img src="g/gal_kulka.webp?v=2677254f" alt=""></div>
-<div id="strzalki" hidden aria-hidden="true"><img src="g/klawisz.webp?v=6d71d670" alt=""><img src="g/klawisz.webp?v=6d71d670" alt=""><img src="g/klawisz.webp?v=6d71d670" alt=""><img src="g/klawisz.webp?v=6d71d670" alt=""></div>
+<div id="galka" hidden aria-hidden="true"><img loading="lazy" src="g/gal_podst.webp?v=b45e715f" alt=""><img loading="lazy" src="g/gal_kulka.webp?v=2677254f" alt=""></div>
+<div id="strzalki" hidden aria-hidden="true"><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""></div>
 <p id="opowiesc" hidden aria-live="polite"></p>
 
 <section id="egz" hidden aria-label="Egzamin"></section>
 
 <section id="pauza" hidden role="dialog" aria-modal="true" aria-label="Pauza"><div id="pa_ek">
-  <h1><span>Pauza</span></h1><canvas id="pa_mag"></canvas><canvas id="pa_szop"></canvas><div id="pa_rz" role="group" aria-label="Rzeczy"></div><div id="pa_pas" role="group" aria-label="Statystyki"></div><p id="pa_op" aria-live="polite"></p><div id="pa_ro"></div><button id="pa_kl" hidden><img src="g/ek_4.webp?v=91feb2e0" alt=""><img src="g/ek_12.webp?v=0da1e78c" alt=""><span>Klątwy</span></button><ol id="pa_li" class="klat"></ol><button id="pa_wr" class="glowny">Wróć</button>
-  <div id="pa_dol"><button id="pa_opcje" aria-label="Opcje"><img src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="pa_graj" class="glowny">Graj dalej</button><button id="pa_menu" aria-label="Do menu"><img src="g/ik_dom.webp?v=2754a6b4" alt=""></button></div>
+  <h1><span>Pauza</span></h1><canvas id="pa_mag"></canvas><canvas id="pa_szop"></canvas><div id="pa_rz" role="group" aria-label="Rzeczy"></div><div id="pa_pas" role="group" aria-label="Statystyki"></div><p id="pa_op" aria-live="polite"></p><div id="pa_ro"></div><button id="pa_kl" hidden><img loading="lazy" src="g/ek_4.webp?v=91feb2e0" alt=""><img loading="lazy" src="g/ek_12.webp?v=0da1e78c" alt=""><span>Klątwy</span></button><ol id="pa_li" class="klat"></ol><button id="pa_wr" class="glowny">Wróć</button>
+  <div id="pa_dol"><button id="pa_opcje" aria-label="Opcje"><img loading="lazy" src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="pa_be" aria-label="Bestiariusz"><img loading="lazy" src="g/ik_bestia.webp?v=7e52d665" alt=""></button><button id="pa_graj" class="glowny">Graj dalej</button><button id="pa_menu" aria-label="Do menu"><img loading="lazy" src="g/ik_dom.webp?v=2754a6b4" alt=""></button></div>
+</div></section>
+<section id="bestia" hidden role="dialog" aria-modal="true" aria-label="Bestiariusz"><div id="be_ek">
+  <div id="be_ksiega"><div id="be_zak" role="group" aria-label="Krainy"></div></div><button id="be_wr" class="glowny">Wróć</button>
 </div></section>
 <section id="opcje" hidden role="dialog" aria-modal="true" aria-label="Opcje"><div id="o_deska">
-  <button id="o_x" aria-label="Zamknij"><img src="g/ik_x.webp?v=3176cc25" alt=""></button>
-  <div id="o_dzwiek"><button id="o_cisza" aria-label="Dźwięk"><img src="g/ik_glos.webp?v=5d999cdf" alt=""></button><input id="o_glos" type="range" min="0" max="100" aria-label="Głośność"></div>
+  <button id="o_x" aria-label="Zamknij"><img loading="lazy" src="g/ik_x.webp?v=3176cc25" alt=""></button>
+  <div id="o_dzwiek"><button id="o_cisza" aria-label="Dźwięk"><img loading="lazy" src="g/ik_glos.webp?v=5d999cdf" alt=""></button><input id="o_glos" type="range" min="0" max="100" aria-label="Głośność"></div>
   <h2>Sterowanie</h2>
-  <div id="o_ster" role="radiogroup" aria-label="Sterowanie"><button role="radio" data-s="palec" aria-label="Joystick pod palcem"><img src="g/st_palec.webp?v=486059a3" alt=""></button><button role="radio" data-s="stala" aria-label="Stały joystick"><img src="g/st_stala.webp?v=a95d9e88" alt=""></button><button role="radio" data-s="strzalki" aria-label="Strzałki"><img src="g/st_strzalki.webp?v=0d84d599" alt=""></button><button role="radio" data-s="idz" aria-label="Dotknij, by iść"><img src="g/st_idz.webp?v=1f7d9ceb" alt=""></button></div>
+  <div id="o_ster" role="radiogroup" aria-label="Sterowanie"><button role="radio" data-s="palec" aria-label="Joystick pod palcem"><img loading="lazy" src="g/st_palec.webp?v=486059a3" alt=""></button><button role="radio" data-s="stala" aria-label="Stały joystick"><img loading="lazy" src="g/st_stala.webp?v=a95d9e88" alt=""></button><button role="radio" data-s="strzalki" aria-label="Strzałki"><img loading="lazy" src="g/st_strzalki.webp?v=0d84d599" alt=""></button><button role="radio" data-s="idz" aria-label="Dotknij, by iść"><img loading="lazy" src="g/st_idz.webp?v=1f7d9ceb" alt=""></button></div>
   <p id="o_opis" aria-live="polite"></p>
-  <h2>Język</h2>
-  <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img src="g/fl_pl.webp?v=a2be1390" alt=""></button><button role="radio" data-j="en" aria-label="English"><img src="g/fl_en.webp?v=4ed95765" alt=""></button></div>
+  <div id="o_para"><div><h2>Język</h2>
+  <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img loading="lazy" src="g/fl_pl.webp?v=a2be1390" alt=""></button><button role="radio" data-j="en" aria-label="English"><img loading="lazy" src="g/fl_en.webp?v=4ed95765" alt=""></button></div></div>
+  <div><h2>Obrażenia</h2><button id="o_liczby" aria-label="Liczby obrażeń"><img loading="lazy" src="g/ik_liczby.webp?v=ead9204f" alt=""></button></div></div>
   <button id="o_menu" class="plyta drewno">Do menu</button>
   <div id="o_dol"><button id="o_reset" hidden></button><button id="o_testy"></button></div>
-  <div id="o_kon"><a id="o_pryw">Prywatność</a></div>
+  <div id="o_kon"><button id="o_prz">Przenieś zapis</button><a id="o_pryw">Prywatność</a></div>
 </div></section>
 
+<section id="przenies" hidden role="dialog" aria-modal="true" aria-labelledby="pz_t"><div id="pz_ok"><button id="pz_x" aria-label="Zamknij"><img loading="lazy" src="g/ik_x.webp?v=3176cc25" alt=""></button><h2 id="pz_t">Przenieś zapis</h2><p id="pz_o" aria-live="polite"></p><textarea id="pz_p" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button id="pz_kop" class="plyta drewno mal"></button><button id="pz_wcz" class="plyta zloto mal">Wczytaj</button></div></div></section>
 <section id="pytanie" hidden role="alertdialog" aria-modal="true" aria-labelledby="py_t"><div id="py_ok"><h2 id="py_t">Wyjść do menu?</h2><div><button id="py_nie" class="plyta drewno mal">Nie</button><button id="py_tak" class="plyta zloto mal">Tak</button></div></div></section>
 
-<section id="nowa" hidden role="dialog" aria-modal="true" aria-labelledby="no_h"><h2 id="no_h">Nowa różdżka!</h2><div><i></i><img id="no_r" alt=""></div><p id="no_t"></p><button id="no_ok" class="plyta zloto mal">Biorę</button></section>
+<section id="nowa" hidden role="dialog" aria-modal="true" aria-labelledby="no_h"><canvas id="no_c" aria-hidden="true"></canvas><h2 id="no_h">Nowa różdżka!</h2><div><i></i><img id="no_r" alt=""></div><p id="no_t"></p><button id="no_ok" class="plyta zloto mal">Biorę</button></section>
 <section id="nowy" hidden role="dialog" aria-modal="true" aria-labelledby="nw_h"><h2 id="nw_h">Nowy mag!</h2><div><i></i><canvas></canvas><s></s></div><b id="nw_n"></b><p id="nw_t"></p><button id="nw_ok" class="plyta zloto mal">Dalej</button></section>
 
 <section id="koniec" hidden>
@@ -181,7 +248,7 @@ const figStraz = (() => {
   <img id="pokonany" alt="" hidden>
   <h2></h2>
   <p id="dobil" hidden></p>
-  <p id="wynik"><img src="g/moneta3.webp?v=4ae41abe" alt="Monety"><b></b></p>
+  <p id="wynik"><img loading="lazy" src="g/moneta3.webp?v=4ae41abe" alt="Monety"><b></b></p>
   <p id="zebrane" hidden></p>
   <p id="cdn" hidden></p>
   <button id="fin_e" class="plyta drewno mal" hidden><img alt=""><span>Egzamin otwarty!</span></button>
@@ -190,52 +257,58 @@ const figStraz = (() => {
 </section>
 
 <section id="bokiem" hidden role="alert"><img data-src="g/obroc.webp?v=72517be9" alt=""><p>Obróć telefon</p></section>
-<div id="ladowanie"><div class="scena"><img class="tlo" src="g/menu5.webp?v=0a633951" alt="" fetchpriority="high"><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
+<div id="ladowanie"><div class="scena"><img class="tlo" src="g/menu5.webp?v=50c2af9b" alt="" fetchpriority="high"><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
-<script src="demo.js?v=4542441d"></script>
-<script src="wersje.js?v=52dadbb2"></script>
-<script src="adres.js?v=378f8326"></script>
-<script src="jezyk.js?v=a916e6ed"></script>
+<script src="demo.js?v=a0036419"></script>
+<script src="wersje.js?v=18bddda0"></script>
+<script src="adres.js?v=a0e5ec04"></script>
+<script src="jezyk.js?v=65584aff"></script>
 <script src="bokiem.js?v=60548d47"></script>
-<script src="logo.js?v=2bbef0ba"></script>
-<script src="kafle.js?v=5e4de9f3"></script>
-<script src="krainy.js?v=b76c3412"></script>
-<script src="woda.js?v=4577fcb8"></script>
+<script src="logo.js?v=253b851b"></script>
+<script src="kafle.js?v=c4777344"></script>
+<script src="krainy.js?v=2914593c"></script>
+<script src="portal.js?v=62babf8b"></script>
+<script src="woda.js?v=06aa2bda"></script>
 <script src="lod.js?v=77e10706"></script>
-<script src="skraj.js?v=9a36edcb"></script>
-<script src="areny.js?v=e17c7c61"></script>
-<script src="barwy.js?v=0c49d20d"></script>
+<script src="skraj.js?v=f953c1c8"></script>
+<script src="areny.js?v=8a73025d"></script>
+<script src="barwy.js?v=6a0c802f"></script>
 <script src="klatki.js?v=b18cd8e9"></script>
-<script src="czary.js?v=c677abe5"></script>
-<script src="reakcje.js?v=a1e1b649"></script>
+<script src="czary.js?v=554092ab"></script>
+<script src="reakcje.js?v=d13ac58a"></script>
 <script src="kostka.js?v=80d5d17c"></script>
-<script src="kosci.js?v=48e2d0b5"></script>
-<script src="zdobycz.js?v=89ee47d4"></script>
-<script src="tablica.js?v=c039c425"></script>
+<script src="kosci.js?v=f0ad42fc"></script>
+<script src="zdobycz.js?v=b9d1d046"></script>
+<script src="tablica.js?v=6bb28904"></script>
 <script src="przejscie.js?v=0fe2538e"></script>
-<script src="srodek.js?v=76731ad0"></script>
-<script src="stol.js?v=740f9a53"></script>
-<script src="rzeczy.js?v=acdf4d92"></script>
-<script src="sklep.js?v=839c16fa"></script>
-<script src="kupcy.js?v=92db69e6"></script>
-<script src="zapis.js?v=59644a0d"></script>
-<script src="podroz.js?v=1ef99bd7"></script>
+<script src="srodek.js?v=564a9f93"></script>
+<script src="stol.js?v=656d0900"></script>
+<script src="rzeczy.js?v=bd9ada29"></script>
+<script src="sklep.js?v=5adba9da"></script>
+<script src="kupcy.js?v=d6167940"></script>
+<script src="zapis.js?v=114dfaac"></script>
+<script src="podroz.js?v=5752f348"></script>
 <script src="magowie.js?v=653682fe"></script>
-<script src="komisja.js?v=a80c26bc"></script>
-<script src="dalej.js?v=9b620ea9"></script>
-<script src="nowekr.js?v=dfb53714"></script>
+<script src="komisja.js?v=0fe54dd0"></script>
+<script src="dalej.js?v=ed05a18d"></script>
+<script src="nowekr.js?v=8d4ea6b2"></script>
 <script src="bryly.js?v=444dea46"></script>
 <script src="dzienne.js?v=23ec926e"></script>
-<script src="egzamin.js?v=8186740d"></script>
+<script src="egzamin.js?v=8585ab9b"></script>
 <script src="nowi.js?v=8c26bf31"></script>
-<script src="siec.js?v=904a35cd"></script>
+<script src="siec.js?v=d56a6f2c"></script>
 <script src="duo.js?v=4e9291dc"></script>
-<script src="wyglad.js?v=2f467a33"></script>
-<script src="logi.js?v=8ff0afb3"></script>
-<script src="gra.js?v=f802aeed"></script>
-<script src="opcje.js?v=49310d85"></script>
+<script src="liczby.js?v=06b6e9d7"></script>
+<script src="wyglad.js?v=db6f60d5"></script>
+<script src="logi.js?v=e8271f95"></script>
+<script src="dzwieki.js?v=4ac71f5b"></script>
+<script src="zaraz.js?v=96cda3b2"></script>
+<script src="gra.js?v=5f0db079"></script>
+<script src="ile.js?v=7324356b"></script>
+<script src="bestia.js?v=aa13d9f0"></script>
+<script src="opcje.js?v=b2af110c"></script>
 <script src="muz_lista.js?v=4c1dcbe9"></script>
-<script src="muzyka.js?v=2e1efa27"></script>
+<script src="muzyka.js?v=490ebef4"></script>
 </body>
 </html>
