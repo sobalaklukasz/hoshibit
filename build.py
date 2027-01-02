@@ -3,7 +3,7 @@
   python build.py <folder of the monsters-vs-towers repo> [--preview]
 
 Writes docs/ (GitHub Pages serves it): index.html + pl.html = the studio with all its games (GAMES below), then for each game a page and a privacy policy of
-its own, English and Polish (-pl). WIZZZRD's texts, policy and pictures are in wizzzrd.py and wizzzrd/. Polish visitors (the phone's time zone or language) are taken from an English address to the Polish page; "?en" in the
+its own, English and Polish (-pl). WIZZZRD's texts, policy and pictures are in wizzzrd.py and wizzzrd/, Rug Bubble's in rugbubble.py and rugbubble/. Polish visitors (the phone's time zone or language) are taken from an English address to the Polish page; "?en" in the
 address keeps English. A new game: one more entry in GAMES, its pictures and its page. The addresses given to the stores never change.
 Texts: never "we" / "our"; no platforms; nothing on where the name comes from (the owner, 2026-12-30).
 --mock <folder>: the same site written there, only to look at.
@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(GAME, "tools"))
 sys.argv = sys.argv[:1]
 import make_policy as MP
 import wizzzrd as WZ
+import rugbubble as RB
 
 g = lambda *p: os.path.join(GAME, *p)
 o = lambda *p: os.path.join(OUT, *p)
@@ -68,6 +69,7 @@ for f in ("LuckiestGuy-Regular.ttf", "LuckiestGuy-LICENSE.txt", "PixelifySans.tt
 	shutil.copy(g("assets", "fonts", f), o("font", f))
 
 WZ.pictures(ROOT, OUT)
+RB.pictures(ROOT, OUT)
 open(o(".nojekyll"), "w").close()
 open(o("CNAME"), "w", newline="\n").write("hoshibit.com\n") # GitHub Pages: the site's own domain
 # --- the logo, picked by the owner 2026-12-30: "E11" = two rows, blue and pink, and a thin golden star with loose bits round it
@@ -113,7 +115,7 @@ header a:not(.brand){color:#fff;text-decoration:none;font-weight:600;display:fle
 .logo img{image-rendering:pixelated;height:auto}
 .logo img:nth-child(1){width:min(86vw,500px)}.logo img:nth-child(2){width:min(17.4vw,101px)}.logo img:nth-child(3){width:min(65vw,378px)}
 .hero p{margin:16px auto 0;font:400 clamp(20px,2.6vw,28px)/1.2 Lucky,Impact,sans-serif;text-shadow:0 3px 0 #170a35,0 0 18px #170a35;max-width:22em;text-wrap:balance;text-transform:uppercase}
-.wz.logo img,.card .wz img{width:min(82%,520px)!important;image-rendering:auto}.hero .wz img{width:min(78vw,520px,58svh)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
+.wz.logo img,.card .wz img,.card .rb img{width:min(82%,520px)!important;image-rendering:auto}.hero .wz img{width:min(78vw,520px,58svh)!important}.wz~p{font-size:clamp(18px,2.2vw,24px)}
 .gal{background:#1b0e3d;padding-block:clamp(40px,6vw,72px)}.gal.mon{background:var(--deep)}.gal h2{text-align:center}.gal .hint{text-align:center;color:var(--soft);margin:10px 0 0}
 .stage{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;max-width:620px}.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1}.track::-webkit-scrollbar{display:none}
 .track article{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;text-align:center;padding:0 8px}.track h3{font:400 clamp(26px,4vw,34px)/1.1 Lucky,Impact,sans-serif;margin:12px 0 6px;color:var(--gold)}.track p{margin:2px auto;font-size:18px;line-height:1.45;max-width:24em;text-wrap:balance}
@@ -203,7 +205,7 @@ ART = '<picture class="plain"><img src="img/key-tall.webp" alt="%s"></picture>'
 DOTS = "<script>{const l=document.querySelector('.list'),d=[...document.querySelectorAll('.dots i')],f=()=>{const n=Math.round(l.scrollLeft/(l.scrollWidth-l.clientWidth||1)*(d.length-1));d.forEach((e,i)=>e.classList.toggle('on',i===n))};l.addEventListener('scroll',f,{passive:true});f()}</script>"
 # the games on the studio's page, the newest first: (name, page, picture, logo, one line, the badge)
 def GAMES(t):
-	return [WZ.card(t), ("Monsters vs Towers", t["page"] + t["q"], ART % t["keyalt"], LOGO, t["tag"], t["see"])]
+	return [RB.card(t), WZ.card(t), ("Monsters vs Towers", t["page"] + t["q"], ART % t["keyalt"], LOGO, t["tag"], t["see"])]
 
 def rich(s):
 	s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(s, quote=False))
@@ -237,4 +239,5 @@ for i, l in enumerate(("pl", "en")):
 		out.append("<%s>%s</%s>" % (tag, rich(s), tag))
 	open(o(t["priv"]), "w", encoding="utf-8", newline="\n").write(head(t, l, t["policy"] + " – Monsters vs Towers", t["policy"] + ": Monsters vs Towers, Hoshibit.", t["priv"], t["privo"]) + '<main class="text"><div class="in">%s</div></main>\n' % "\n".join(out) + foot(t))
 	WZ.pages(t, l, head, foot, o)
+	RB.pages(t, l, head, foot, o)
 print("missing:", missing, "| MB:", round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs) / 1e6, 2))
